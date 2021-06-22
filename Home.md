@@ -1,3 +1,5 @@
+# A17 Behaviors
+
 A framework for attaching JavaScript behaviors (interactions, events, manipulations) to DOM nodes.
 
 [AREA 17](http://www.area17.com/) has been using a form of `data-behavior` binding to JavaScript functions since 2012. Originally inspired by [ElementalJS](https://github.com/elementaljs/elementaljs), introduced to us by [Adam Berlin](https://github.com/berlin-ab) and [John Barker](https://github.com/j16r).

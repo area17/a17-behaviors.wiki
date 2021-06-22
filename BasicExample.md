@@ -1,4 +1,4 @@
-Basic example
+# Basic example
 
 ```HTML
 <button data-behavior="showAlert">Click me</button>
