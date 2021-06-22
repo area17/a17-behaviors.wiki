@@ -12,32 +12,4 @@ The primary aims of "behaviors" are:
 * doesn't require multiple `if (targetNode) doThing()` checks
 * make life easier
 
-## Basic example
-
-```HTML
-<button data-behavior="showAlert">Click me</button>
-```
-
-```JavaScript
-import { createBehavior } from '@area17/a17-behaviors';
-
-const showAlert = createBehavior('showAlert',
-    {
-        alert(val) {
-            window.alert('Hello world!');
-        }
-    },
-    {
-        init() {
-            this.$node.addEventListener('click', this.alert);
-        },
-        destroy() {
-            this.$node.removeEventListener('click', this.alert);
-        }
-    }
-);
-
-export default showAlert;
-```
-
 Behavior options, lazy behaviors, dynamically imported behaviors, set up and debugging options will all be covered in this wiki.
