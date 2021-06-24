@@ -42,9 +42,11 @@ export default MyBehavior;
 
 ## Parameters
 
-1. **required** The name of the behavior
-2. **required** behavior `methods` - can be empty
-3. **required** behavior `lifecycle` - can be empty
+`createBehavior` expects 3 parameters, all of them are required:
+
+1. `string` - the name of the behavior
+2. `object` - behavior `methods`, can be empty
+3. `object` - behavior `lifecycle`, can be empty
 
 ## Lifecycle methods:
 
