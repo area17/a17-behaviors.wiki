@@ -1,3 +1,34 @@
+## With "critical behaviors"
+
+```JavaScript
+import { manageBehaviors } from '@area17/a17-behaviors';
+import * as Behaviors from './behaviors'; // Critical behaviors
+
+window.A17 = window.A17 || {}; // currently namespaced name *is* important
+window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']; // tell this app what your breakpoint names are, in size order, manageBehaviors will read a CSS variable and compare for media scoped behaviors
+
+document.addEventListener('DOMContentLoaded', () => {
+    // expose manageBehaviors
+    window.A17.behaviors = manageBehaviors;
+    // init behaviors!
+    window.A17.behaviors.init(Behaviors);
+});
+```
+
+## Without exposing a global `behaviors` object
+
+```JavaScript
+import { manageBehaviors } from '@area17/a17-behaviors';
+import * as Behaviors from './behaviors'; // Critical behaviors
+
+window.A17 = window.A17 || {}; // currently namespaced name *is* important
+window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']; // currently, breakpoints need to be exposed globally for breakpoint checking to work
+
+document.addEventListener('DOMContentLoaded', () => {
+    // init behaviors!
+    manageBehaviors.init(Behaviors);
+```
+
 ## No "critical behaviors"
 
 It maybe that you want to dynamically load all your behaviors for the smallest possible initial JavaScript load:
@@ -21,6 +52,7 @@ It is likely you're going to want to bundle and import at least some of your beh
 If you don't want to use `data-behavior` as your binding attribute, you can alter this:
 
 ```JavaScript
+window.A17.behaviors = manageBehaviors;
 window.A17.behaviors.init(Behaviors, {
   dataAttr: 'action',
   lazyAttr: 'action-lazy'
@@ -36,6 +68,7 @@ Then you'd want to use `data-action` and `data-action-lazy` in your markup:
 NB: if you want to update this with no critical behaviors:
 
 ```JavaScript
+window.A17.behaviors = manageBehaviors;
 window.A17.behaviors.init({}, {
   dataAttr: 'action',
   lazyAttr: 'action-lazy'
