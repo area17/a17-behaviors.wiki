@@ -34,10 +34,10 @@ For the purposes of this setup guide, lets assume the following folder structure
 
 ```
 .
-+-- _src
++-- /src/
 |   +-- application.js
 |   +-- behaviors.js
-|   +-- _behaviors/
+|   +-- /behaviors/
 |       +-- myBehavior.js
 |       +-- anotherBehavior.js
 ```
