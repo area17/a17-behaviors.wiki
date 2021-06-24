@@ -33,7 +33,7 @@ These are behaviors imported into your main application JavaScript, that will be
 
 ### Dynamically imported
 
-These are behaviors that are not included with the main application JavaScript and require Webpack to dynamically import them as they are required before initialising them. Once a behavior is loaded into memory, it will not be loaded a again and so only file transfer per dynamic behavior will take place.
+These are behaviors that are not included with the main application JavaScript and require Webpack to dynamically import them as they are required before initialising them. Once a behavior is loaded into memory, it will not be loaded again and so only file transfer per dynamic behavior will take place.
 
 ### None-lazy behaviors
 
@@ -45,7 +45,7 @@ These are behaviors that are only initialised when they are about to be in the v
 
 ### Dynamic and Lazy behavior differences
 
-Any behavior can be dynamically imported if it is not already loaded. Essentially, the element has `data-behavior` then the behavior(s) will be run as soon as the node is detected, if the element has `data-behavior-lazy` then the behavior(s) will only be run when the element is near the viewpoint.
+Any behavior can be dynamically imported if it is not already loaded. Essentially, the element has `data-behavior` then the behavior(s) will be run as soon as the node is detected, if the element has `data-behavior-lazy` then the behavior(s) will only be run when the element is near the viewpoint. So, if the element has `data-behavior` and the behavior module is loaded, it will be run immediately, if the behavior module isn't loaded, it will be imported and then run. If the the element has `data-behavior-lazy` then the same process happens, only now it doesn't happen immediately but when the element gets close to being in the viewport.
 
 So, if you wanted to lazy initialise a behavior on an element at the bottom of your page, but guarantee it would initialise immediately on being near the viewport without any delay, you import the behavior in your main application JavaScript bundle and use `data-behavior-lazy`. This way your application JavaScript would include the behavior module on page load.
 
