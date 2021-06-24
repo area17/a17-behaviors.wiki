@@ -1,5 +1,3 @@
-## Anatomy of a behavior
-
 The basic structure of your behaviors are as follows:
 
 ```HTML
@@ -42,24 +40,24 @@ const MyBehavior = createBehavior(
 export default MyBehavior;
 ```
 
-### Parameters
+## Parameters
 
-The first parameter passed is the name of the behavior.
+1. **required** The name of the behavior
+2. **required** behavior `methods` - can be empty
+3. **required** behavior `lifecycle` - can be empty
 
-The second parameter is an object that contains `behavior methods`.
+## Lifecycle methods:
 
-The third parameter is an object that contains the behavior `lifecycle` methods:
+All lifecycle methods are optional, although if you fail to specify an `init` the behavior won't be initialised.
 
 * `init`
-* `enabled` (optional)
-* `resized` (optional)
-* `mediaQueryUpdated` (optional)
-* `disabled` (optional)
-* `intersectionIn` (optional)
-* `intersectionOut` (optional)
+* `enabled`
+* `resized`
+* `mediaQueryUpdated`
+* `disabled`
+* `intersectionIn`
+* `intersectionOut`
 * `destroy`
-
-### Lifecycle methods
 
 `manageBehaviors` will run the lifecycle method `init` when the node is in the DOM.
 
@@ -92,15 +90,17 @@ const MyBehavior = createBehavior(
 );
 ```
 
-### Methods, variables and `this`
+## Methods, variables and `this`
+
+Take the following example:
 
 ```HTML
 <div class="mybehavior" data-mybehavior-limit="1312">
   <button data-mybehavior-btn>Click me</button>
   <ul>
-    <li data-mybehavior-item>&nbsp;</li>
-    <li data-mybehavior-item>&nbsp;</li>
-    <li data-mybehavior-item>&nbsp;</li>
+    <li data-mybehavior-item>foo</li>
+    <li data-mybehavior-item>bar</li>
+    <li data-mybehavior-item>baz</li>
   </ul>
 </div>
 ```
@@ -122,13 +122,13 @@ const MyBehavior = createBehavior(
   {
     init() {
       // this.$node - the DOM node this behavior is attached to
-      this.clicked = false;
-      this.$btn = this.getChild('btn'); // looks for `[data-mybehavior-btn]` element
-      this.$btn.addEventListener('click', this.handleBtnClick);
+      this.clicked = false; // `this.clicked` is an internal variable, it will be available in all methods and lifecycle functions
+      this.$btn = this.getChild('btn'); // `this.$btn` is another internal variable, the use of `$` here is to denote a DOM node, `getChild('btn')` looks for `[data-mybehavior-btn]` element within the `this.$node` element
+      this.$btn.addEventListener('click', this.handleBtnClick); // attach the `handleBtnClick` method as a click handler for `this.$btn`
     },
     destroy() {
       // remove any listeners, intervals etc.
-      this.$btn.removeEventListener('click', this.handleBtnClick);
+      this.$btn.removeEventListener('click', this.handleBtnClick); // clean up
       // this.btn is destroyed automatically
     },
   }
@@ -137,7 +137,7 @@ const MyBehavior = createBehavior(
 export default MyBehavior;
 ```
 
-Methods and variables you can use with `lifecycle` functions and `behavior methods` are:
+Methods and variables you can use within your `lifecycle` functions and behavior `methods` are:
 
 `this` - is auto-binded to the behavior instance, so for this example `this` would be `MyBehavior`
 
