@@ -151,6 +151,8 @@ Methods and variables you can use within your `lifecycle` functions and behavior
 
 `this.getChildren()` - looks inside the container to find a collection of child nodes. Child nodes have a data attribute, scoped to the behavior name and so `this.getChildren('item')` will look for a nodes with a data attribute of `data-mybehavior-item` (essentially it performs `this.$node.querySelectorAll(['data-mybehavior-item'])`). You can also pass a context through, if you want to target elements outside of your `this.$node` - `this.getChildren('item', document)` would look for a node with a data attribute of `data-mybehavior-item` anywhere in the `document` (essentially it performs `document.querySelectorAll(['data-mybehavior-item'])`).
 
+`this.isBreakpoint(breakpoint)` - where `breakpoint` is a breakpoint, eg. `xlarge` or `sm` - compares the given breakpoint with the currently active CSS breakpoint. You can pass modifiers `+` and `-` to make `let isMediumPlus = this.isBreakpoint('md+');`.
+
 ### Sub Behaviors
 
 
