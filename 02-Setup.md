@@ -18,6 +18,7 @@ $ npm install @area17/a17-behaviors
 $ npm install webpack
 $ npm install webpack-cli
 $ npm install webpack-merge
+$ npm install webpack-watch-files-plugin
 ```
 
 ## `a17-behaviors` dependencies
@@ -57,8 +58,9 @@ This set up is split into 3 files:
 ### `webpack.common.js`
 
 ```JavaScript
-const webpack = require('webpack');
 const path = require('path');
+const webpack = require('webpack');
+const WatchExternalFilesPlugin = require('webpack-watch-files-plugin').default;
 
 const ASSET_PATH = process.env.ASSET_PATH || '/';
 const BEHAVIORS_PATH = '/src/behaviors/';
@@ -75,6 +77,11 @@ module.exports = {
     publicPath: ASSET_PATH
   },
   plugins: [
+    new WatchExternalFilesPlugin({
+      files: [
+        './src/behaviors/*.js' // dynamically imported behaviors aren't imported into the main application JS and so Webpack's watcher may not pick up on changes to dynamically imported behaviors, this `WatchExternalFilesPlugin` makes watching of dynamically imported behaviors more reliable 
+      ]
+    }),
     new webpack.DefinePlugin({
       'process.env.ASSET_PATH': JSON.stringify(ASSET_PATH),
       'process.env.BEHAVIORS_PATH': JSON.stringify(BEHAVIORS_PATH),
