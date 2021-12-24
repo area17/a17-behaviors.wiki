@@ -83,7 +83,6 @@ module.exports = {
       ]
     }),
     new webpack.DefinePlugin({
-      'process.env.ASSET_PATH': JSON.stringify(ASSET_PATH),
       'process.env.BEHAVIORS_PATH': JSON.stringify(BEHAVIORS_PATH),
       'process.env.BEHAVIORS_EXTENSION': JSON.stringify(BEHAVIORS_EXTENSION)
     }),
@@ -216,12 +215,13 @@ import { manageBehaviors } from '@area17/a17-behaviors';
 import * as Behaviors from './behaviors'; // Critical behaviors
 
 window.A17 = window.A17 || {}; // currently namespaced name *is* important
-window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']; // tell this app what your breakpoint names are, in size order, manageBehaviors will read a CSS variable and compare for media scoped behaviors
 
 document.addEventListener('DOMContentLoaded', () => {
     // expose manageBehaviors
     window.A17.behaviors = manageBehaviors;
     // init behaviors!
-    window.A17.behaviors.init(Behaviors);
+    window.A17.behaviors.init(Behaviors, {
+      breakpoints: ['sm', 'md', 'lg', 'xl']; // tell this app what your breakpoint names are, in size order, manageBehaviors will read a CSS variable and compare for media scoped behaviors, default is ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']
+    });
 });
 ```

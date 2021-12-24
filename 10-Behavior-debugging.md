@@ -7,11 +7,12 @@ import { manageBehaviors } from '@area17/a17-behaviors';
 import * as Behaviors from './behaviors';
 
 window.A17 = window.A17 || {};
-window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'];
 
 document.addEventListener('DOMContentLoaded', () => {
     window.A17.behaviors = manageBehaviors;
-    window.A17.behaviors.init(Behaviors);
+    window.A17.behaviors.init(Behaviors, {
+        breakpoints: ['sm', 'md', 'lg', 'xl']
+    });
 });
 ```
 

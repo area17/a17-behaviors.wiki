@@ -37,11 +37,12 @@ It maybe that you want to dynamically load all your behaviors for the smallest p
 import { manageBehaviors } from '@area17/a17-behaviors';
 
 window.A17 = window.A17 || {};
-window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'];
 
 document.addEventListener('DOMContentLoaded', () => {
     window.A17.behaviors = manageBehaviors;
-    window.A17.behaviors.init();
+    window.A17.behaviors.init(null, {
+        breakpoints: ['sm', 'md', 'lg', 'xl']
+    });
 });
 ```
 
@@ -55,7 +56,8 @@ If you don't want to use `data-behavior` as your binding attribute, you can alte
 window.A17.behaviors = manageBehaviors;
 window.A17.behaviors.init(Behaviors, {
   dataAttr: 'action',
-  lazyAttr: 'action-lazy'
+  lazyAttr: 'action-lazy',
+  breakpoints: ['sm', 'md', 'lg', 'xl']
 });
 ```
 
@@ -71,7 +73,8 @@ NB: if you want to update this with no critical behaviors:
 window.A17.behaviors = manageBehaviors;
 window.A17.behaviors.init({}, {
   dataAttr: 'action',
-  lazyAttr: 'action-lazy'
+  lazyAttr: 'action-lazy',
+  breakpoints: ['sm', 'md', 'lg', 'xl']
 });
 ```
 
@@ -83,6 +86,7 @@ For lazy loaded behaviors, `manageBehaviors` uses an [`IntersectionObserver`](ht
   window.A17.behaviors.init(Behaviors, {
     intersectionOptions: {
       rootMargin: '50%',
-    }
+    },
+    breakpoints: ['sm', 'md', 'lg', 'xl']
   });
 ```
