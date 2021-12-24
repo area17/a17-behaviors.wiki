@@ -29,25 +29,10 @@ $ npm install webpack-watch-files-plugin
 * [`purgeProperties`](https://code.area17.com/a17/a17-helpers/-/blob/master/src/utility/purgeProperties.js) - a utility to remove all properties from an object, used when destroying behaviors on DOM nodes removed from the document
 * [`resized`](https://code.area17.com/a17/a17-helpers/-/blob/master/src/utility/resized.js) - a debounced resize event which also keeps track of the currently active breakpoint
 
-## File structure
-
-For the purposes of this setup guide, lets assume the following folder structure:
-
-```
-.
-+-- /src/
-|   +-- application.js
-|   +-- behaviors.js
-|   +-- /behaviors/
-|       +-- myBehavior.js
-|       +-- anotherBehavior.js
-```
-
-These paths you'll alter to suit project set up.
 
 ## Webpack config
 
-Webpack configuration is a world and mystery all to itself sometimes. This setup guide assumes Webpack 5. For dynamically loaded behaviors, we're using [Webpack Dynamic Imports](https://webpack.js.org/guides/code-splitting/) and we need to pass some `process.env` variables through. Your exact set up will change depending on your project needs, this example intentionally keeps it simple.
+Webpack configuration is a world and mystery all to itself sometimes. This setup guide assumes Webpack 5. Your exact set up will change depending on your project needs, this example intentionally keeps it simple.
 
 This set up is split into 3 files:
 
@@ -55,12 +40,13 @@ This set up is split into 3 files:
 * `webpack.dev.js` - development specific setup (you may want to include [Webpack dev server](https://webpack.js.org/configuration/dev-server/) here)
 * `webpack.prod.js` - production code specific set up
 
+For dynamic behaviors, there is a little more Webpack setup required, see [Dynamic behaviors](https://github.com/area17/a17-behaviors/wiki/Dynamic-behaviors).
+
 ### `webpack.common.js`
 
 ```JavaScript
 const path = require('path');
 const webpack = require('webpack');
-const WatchExternalFilesPlugin = require('webpack-watch-files-plugin').default;
 
 module.exports = {
   entry: {
@@ -71,18 +57,7 @@ module.exports = {
     path: path.resolve(__dirname, 'public'),
     clean: true,
     publicPath: process.env.ASSET_PATH || '/'
-  },
-  plugins: [
-    new WatchExternalFilesPlugin({
-      files: [
-        './src/behaviors/*.js' // dynamically imported behaviors aren't imported into the main application JS and so Webpack's watcher may not pick up on changes to dynamically imported behaviors, this `WatchExternalFilesPlugin` makes watching of dynamically imported behaviors more reliable 
-      ]
-    }),
-    new webpack.DefinePlugin({
-      'process.env.BEHAVIORS_PATH': JSON.stringify('/src/behaviors/'), // required for dynamically loaded behaviors, tells A17-Behaviors where your behavior JS files live
-      'process.env.BEHAVIORS_EXTENSION': JSON.stringify('js') // required for dynamically loaded behaviors, tells A17-Behaviors what your JS file extension is
-    }),
-  ]
+  }
 };
 ```
 
