@@ -153,7 +153,7 @@ Methods and variables you can use within your `lifecycle` functions and behavior
 
 `this.isBreakpoint(breakpoint)` - where `breakpoint` is a breakpoint, eg. `xlarge` or `sm` - compares the given breakpoint with the currently active CSS breakpoint. You can pass modifiers `+` and `-` to make `let isMediumPlus = this.isBreakpoint('md+');`.
 
-### Sub Behaviors
+## Sub Behaviors
 
 
 ```HTML
