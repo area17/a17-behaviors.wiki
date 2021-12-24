@@ -62,10 +62,6 @@ const path = require('path');
 const webpack = require('webpack');
 const WatchExternalFilesPlugin = require('webpack-watch-files-plugin').default;
 
-const ASSET_PATH = process.env.ASSET_PATH || '/';
-const BEHAVIORS_PATH = '/src/behaviors/';
-const BEHAVIORS_EXTENSION = 'js';
-
 module.exports = {
   entry: {
     application: './src/application.js',
@@ -74,7 +70,7 @@ module.exports = {
     filename: '[name].js',
     path: path.resolve(__dirname, 'public'),
     clean: true,
-    publicPath: ASSET_PATH
+    publicPath: process.env.ASSET_PATH || '/'
   },
   plugins: [
     new WatchExternalFilesPlugin({
@@ -83,8 +79,8 @@ module.exports = {
       ]
     }),
     new webpack.DefinePlugin({
-      'process.env.BEHAVIORS_PATH': JSON.stringify(BEHAVIORS_PATH),
-      'process.env.BEHAVIORS_EXTENSION': JSON.stringify(BEHAVIORS_EXTENSION)
+      'process.env.BEHAVIORS_PATH': JSON.stringify('/src/behaviors/'), // required for dynamically loaded behaviors, tells A17-Behaviors where your behavior JS files live
+      'process.env.BEHAVIORS_EXTENSION': JSON.stringify('js') // required for dynamically loaded behaviors, tells A17-Behaviors what your JS file extension is
     }),
   ]
 };
