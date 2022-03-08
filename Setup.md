@@ -192,7 +192,15 @@ document.addEventListener('DOMContentLoaded', () => {
     window.A17.behaviors = manageBehaviors;
     // init behaviors!
     window.A17.behaviors.init(Behaviors, {
-      breakpoints: ['sm', 'md', 'lg', 'xl']; // tell this app what your breakpoint names are, in size order, manageBehaviors will read a CSS variable and compare for media scoped behaviors, default is ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']
+      breakpoints: ['sm', 'md', 'lg', 'xl'] // tell this app what your breakpoint names are, in size order, manageBehaviors will read a CSS variable and compare for media scoped behaviors, default is ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']
     });
 });
+```
+
+## Build JS
+
+In your terminal, in your project root directory:
+
+```console
+$ webpack --config webpack.dev.js
 ```
