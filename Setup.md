@@ -105,7 +105,7 @@ Is sending `process.env.MODE = 'development'` instead of `process.env.MODE = 'pr
 
 To enable breakpoint checking we need a way for the JavaScript to easily be able to determine the currently active breakpoint, this simple CSS allows this.
 
-Set up `:root` variables changing a `--breakpoint` value at each of your breakpoints, with the name of your breakpoint. If using [A17's Tailwind](https://www.npmjs.com/package/@area17/a17-tailwind-plugins) plugins or [A17's SCSS](https://www.npmjs.com/package/@area17/a17-boilerplate) set up, this is likely done for you.
+Set up `:root` variables changing a `--breakpoint` value at each of your breakpoints, with the name of your breakpoint. If using [A17 Tailwind Plugins](https://www.npmjs.com/package/@area17/a17-tailwind-plugins) or [A17 SCSS Utilities](https://github.com/area17/scss-utilities) then this set up is likely done for you.
 
 We *could* use `window.matchMedia` for this instead, but, it would mean sharing and comparing breakpoint information and its easier just to read it from a CSS variable.
 
