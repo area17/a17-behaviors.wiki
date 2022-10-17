@@ -1,6 +1,6 @@
 Dynamic behaviors are powered by [Webpack Dynamic Imports](https://webpack.js.org/guides/code-splitting/#dynamic-imports). If you want to use dynamic behaviors, you need a little more Webpack config to tell `manageBehaviors` and Webpack how to find dynamic behaviors so it can chunk and import them.
 
-Dynamic behaviors are currently not supported by [Vite](https://vitejs.dev/) due to some limitations from [Rollup](https://github.com/rollup/plugins/tree/master/packages/dynamic-import-vars#limitations).
+**Dynamic behaviors are currently not supported by [Vite](https://vitejs.dev/) due to some limitations from [Rollup](https://github.com/rollup/plugins/tree/master/packages/dynamic-import-vars#limitations).**
 
 ## File structure
 
