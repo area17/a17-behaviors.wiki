@@ -27,11 +27,12 @@ window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']; // currently, br
 document.addEventListener('DOMContentLoaded', () => {
     // init behaviors!
     manageBehaviors.init(Behaviors);
+});
 ```
 
 ## No "critical behaviors"
 
-It maybe that you want to dynamically load all your behaviors for the smallest possible initial JavaScript load:
+Maybe you want to dynamically load all your behaviors for the smallest possible initial JavaScript load:
 
 ```JavaScript
 import { manageBehaviors } from '@area17/a17-behaviors';
@@ -46,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 ```
 
-It is likely you're going to want to bundle and import at least some of your behaviors, for key items above the fold and mission critical items.
+Note: It is likely you're going to want to bundle and import at least some of your behaviors, for key items above the fold and mission critical items.
 
 ## Data attribute options
 
@@ -65,17 +66,6 @@ Then you'd want to use `data-action` and `data-action-lazy` in your markup:
 
 ```HTML
 <button data-action="showAlert">Click me</button>
-```
-
-NB: if you want to update this with no critical behaviors:
-
-```JavaScript
-window.A17.behaviors = manageBehaviors;
-window.A17.behaviors.init({}, {
-  dataAttr: 'action',
-  lazyAttr: 'action-lazy',
-  breakpoints: ['sm', 'md', 'lg', 'xl']
-});
 ```
 
 ## Intersection options

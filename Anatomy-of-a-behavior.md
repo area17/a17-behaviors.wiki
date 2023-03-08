@@ -118,14 +118,15 @@ const MyBehavior = createBehavior(
       this.clicked = true;
       alert(this.options.limit);
       // `this.options` is automatically parsed as an object, based on what is declared in the HTML
-      // { myoption: "true" } ... no type coercion FYI, so 'true' will be a string not a boolean!
+      // { myoption: "true" } Note: there is no type coercion, so 'true' will be a string not a boolean!
     },
   },
   {
     init() {
       // this.$node - the DOM node this behavior is attached to
       this.clicked = false; // `this.clicked` is an internal variable, it will be available in all methods and lifecycle functions
-      this.$btn = this.getChild('btn'); // `this.$btn` is another internal variable, the use of `$` here is to denote a DOM node, `getChild('btn')` looks for `[data-mybehavior-btn]` element within the `this.$node` element
+      this.$btn = this.getChild('btn'); // set `this.$btn` to be the first DOM node inside `this.$node` with the data attribute `[data-mybehavior-btn]`
+      // `this.$btn` is another internal variable, the use of `$` here isn't special it is just to denote a DOM node,
       this.$btn.addEventListener('click', this.handleBtnClick); // attach the `handleBtnClick` method as a click handler for `this.$btn`
     },
     destroy() {
@@ -147,14 +148,225 @@ Methods and variables you can use within your `lifecycle` functions and behavior
 
 `this.options` - an object of behavior options read from the container node. With the example above it would be `{ limit: "1312" }`. Note there is no type coercion, everything is passed as a string and so you may need to convert numbers, boolean and JSON to your desired format. Options are scoped to the behavior name, so in this example `data-mybehavior-limit="1312"`
 
-`this.getChild()` - looks inside the container to find a child node. Child nodes have a data attribute, scoped to the behavior name and so `this.getChild('btn')` will look for a node with a data attribute of `data-mybehavior-btn` (essentially it performs `this.$node.querySelector(['data-mybehavior-btn'])`). You can also pass a context through, if you want to target an element outside of your `this.$node` - `this.getChild('btn', document)` would look for a node with a data attribute of `data-mybehavior-btn` anywhere in the `document` (essentially it performs `document.querySelector(['data-mybehavior-btn'])`).
-
-`this.getChildren()` - looks inside the container to find a collection of child nodes. Child nodes have a data attribute, scoped to the behavior name and so `this.getChildren('item')` will look for a nodes with a data attribute of `data-mybehavior-item` (essentially it performs `this.$node.querySelectorAll(['data-mybehavior-item'])`). You can also pass a context through, if you want to target elements outside of your `this.$node` - `this.getChildren('item', document)` would look for a node with a data attribute of `data-mybehavior-item` anywhere in the `document` (essentially it performs `document.querySelectorAll(['data-mybehavior-item'])`).
-
 `this.isBreakpoint(breakpoint)` - where `breakpoint` is a breakpoint, eg. `xlarge` or `sm` - compares the given breakpoint with the currently active CSS breakpoint. You can pass modifiers `+` and `-` to make `let isMediumPlus = this.isBreakpoint('md+');`.
 
-## Sub Behaviors
+### Behavior collections
 
+Selecting elements within your container.
+
+There are two methods for creating `NodeList`'s of items related to your behavior:
+
+* `this.getChild(name, context)`
+* `this.getChildren(name, context)`
+
+Where `name` is the behavior scoped name of the target element - `this.getChild('btn')` will look for a node with a data attribute of `data-mybehavior-btn` inside of the behavior's container element (essentially it performs `this.$node.querySelectorAll(['data-mybehavior-btn'])`).
+
+And `context` will extend the search outside of the behavior's container element to the context provided - `this.getChild('btn', document)` will look for a node with a data attribute of `data-mybehavior-btn` inside of document (essentially it performs `document.querySelectorAll(['data-mybehavior-btn'])`).
+
+The main difference between them is that `this.getChild()` looks for and returns a single `DOMObject` and `this.getChildren()` returns a `NodeList`.
+
+```JavaScript
+this.$btn = this.getChild('btn'); // makes a collection using behavior's `this.getChildren('btn')`
+// or
+this.$btns = this.getChildren('btn'); // makes a collection using behavior's `this.getChildren('btn')`
+```
+
+From `0.3.0` onwards, you can also make behavior collections of any DOM nodes:
+
+```JavaScript
+this.$btn = this.getChild(document.querySelector('button')) // makes a collection based on a single DOM node
+// or
+this.$btns = this.getChild(document.querySelectorAll('button')) // makes a collection based on a single DOM node
+//
+this.$window = this.getChild(window) // makes a collection based on `window`
+//
+this.$documentElement = this.getChild(document.documentElement) // makes a collection based on `document.documentElement`
+````
+
+Why would you want to do this?
+
+**Behavior collections append some extra methods to the returned items to add and remove event listeners with an internal `AbortController` signal.**
+
+#### Behavior collection methods
+**0.3.0+**
+
+A common thing we see in behaviors is lots of `this.$foo.removeEventListener('bar', this.baz);` in a behavior destroy() method.
+Which is the intended use case, but, its easy to forget one and they're a pain to maintain - its a chore.
+
+Another common thing we see in behaviors are utility methods to add event listeners to `NodeList` of items, which again is a chore.
+
+And so to make this easier for developers, behavior collection nodes have two additional methods:
+
+* `.on()`
+* `.off()`
+
+For adding and removing event listeners to collections, which will automatically be removed when the behavior is destroyed (if the container node is removed from the page).
+
+Using `on()`.
+
+```JavaScript
+this.$btns.on('click', this.handleClick); // adds a click listener to all items in the collection with function `this.handleClick`
+// or
+this.$btns.on('click', () => {
+    console.log('hello world'); // adds a click listener to all items in the collection with anonymous function
+});
+// can also pass options
+this.$btns.on('click', this.handleClick, { passive: true }); // adds a click listener to all items in the collection with function `this.handleClick` and `passive: true` option
+// or select single items and add
+this.$btns[0].on('click', this.handleClick); // adds a click listener to the first item in the collection with function `this.handleClick`
+```
+
+Each of these will be automatically cleaned up on behavior `destroy()`.
+
+You could also:
+
+```JavaScript
+window.addEventListener('resize', () => {
+    console.log('resize');
+}, {
+    signal: this.__abortController.signal
+});
+```
+
+And this would also be cleaned up on behavior `destroy()`.
+
+Using `off()` - maybe you want to manually clear some event listeners in one of your methods:
+
+```JavaScript
+this.$btns.off('click', this.handleClick); // removes all `click` listeners with the function `this.handleClick`
+this.$btns.off('click'); // removes all `click` listeners, regardless of their associated functions (so you can clear anonymous functions)
+this.$btns.off(); // removes all event listeners, regardless of their type and associated function (so you can clear anonymous functions)
+this.$btns[0].off('click', this.handleClick); // removes the listener from just the first element
+```
+
+If you select an element that was previously in a selection, it will have on and off methods:
+
+```JavaScript
+this.$btns = this.getChildren('btn');
+console.log(typeof this.$node.querySelector('button').on); // function
+```
+
+Which means you can do:
+
+```JavaScript
+this.$btns.on('click', (event) => {
+    event.currentTarget.off('click'); // will remove all 'click' listeners from the clicked button
+});
+```
+
+Listeners won't be added twice:
+
+```JavaScript
+this.$btns.on('click', this.handleClick);
+this.$btns.on('click', this.handleClick); // won't add the handler twice
+```
+
+Take this example behavior:
+
+```JavaScript
+import { createBehavior } from '@area17/a17-behaviors';
+
+const MyBehavior = createBehavior(
+  'MyBehavior',
+  {
+    action1(e) {
+      ...
+    },
+    action2(e) {
+      ...
+    },
+    action3(e) {
+      ...
+    },
+    action4(e) {
+      ...
+    },
+  },
+  {
+    init() {
+      this.$action1 = this.getChild('action1');
+      this.$action2 = this.getChild('action2');
+      this.$action3 = this.getChild('action3');
+      this.$action4 = this.getChild('action4');
+      // + many more
+
+      this.$action1.addEventListener('click', this.action1);
+      this.$action2.addEventListener('click', this.action2);
+      this.$action3.addEventListener('click', this.action3);
+      this.$action4.addEventListener('click', this.action4);
+      // + many more
+    },
+    destroy() {
+      this.$action1.removeEventListener('click', this.action1);
+      this.$action2.removeEventListener('click', this.action2);
+      this.$action3.removeEventListener('click', this.action3);
+      this.$action4.removeEventListener('click', this.action4);
+      // + many more
+    },
+  }
+);
+
+export default MyBehavior;
+```
+
+Using `on` - could be simplified to:
+
+```JavaScript
+import { createBehavior } from '@area17/a17-behaviors';
+
+const MyBehavior = createBehavior(
+  'MyBehavior',
+  {
+    action1(e) {
+      ...
+    },
+    action2(e) {
+      ...
+    },
+    action3(e) {
+      ...
+    },
+    action4(e) {
+      ...
+    },
+  },
+  {
+    init() {
+      this.$action1 = this.getChild('action1');
+      this.$action2 = this.getChild('action2');
+      this.$action3 = this.getChild('action3');
+      this.$action4 = this.getChild('action4');
+      // + many more
+
+      this.$action1.on('click', this.action1);
+      this.$action2.on('click', this.action2);
+      this.$action3.on('click', this.action3);
+      this.$action4.on('click', this.action4);
+      // + many more
+    },
+    destroy() {
+      // event listeners automatically cleared using internal AbortController
+    },
+  }
+);
+
+export default MyBehavior;
+```
+
+The automatic clearing uses [AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) which is mostly used to abort `fetch` requests before they have completed. For this task, `AbortController` has [widespread browser support](https://caniuse.com/?search=abortcontroller). *But* within the context of adding/removing event listeners, it doesn't have exactly the same browser support. We have tested it and seen support in:
+
+* Safari 15.3+         (26 January 2022)
+* Firefox 86+          (23 February 2021)
+* Chrome 90+           (14 April 2021)
+* Edge 90+             (15 April 2021 - is based on Chrome 90)
+* Opera 76+            (28 April 2021 - is based on Chrome 90)
+* Android browser 7+   (22 August 2016)
+
+If you need additional browser support then you'll need a tiny [polyfill](https://github.com/nuxodin/lazyfill/blob/main/monkeyPatches/addEventListenerSignal.js) to match support as shown on [caniuse](https://caniuse.com/?search=abortcontroller).
+
+Or, if you don't want to rely on the `AbortController`, remember to `off()` all your listeners in the `destroy()` lifecycle method.
+
+## Sub Behaviors
 
 ```HTML
 <div class="MyBehavior" data-mybehavior-limit="1312" data-sub1-foo="bar">

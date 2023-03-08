@@ -16,10 +16,11 @@ The primary aims of "behaviors" are:
 
 Behavior options, lazy behaviors, dynamically imported behaviors, set up and debugging options will all be covered in this wiki.
 
-The library consists of 2 components:
+The library consists of 3 components:
 
 * `manageBehaviors` - the function that watches the DOM to load/unload behaviors
 * `createBehavior` - turns a structured object into a behavior
+* `extendBehavior` - extends a behavior with new or additional methods
 
 ## General principle
 
@@ -27,23 +28,35 @@ The library consists of 2 components:
 
 ## Some key concepts:
 
-### Critical behaviors
+### Behavior collection methods
+**0.3.0+**
+
+The ability to add/remove auto clearing event listeners to a collection of DOM nodes, see [Anatomy-of-a-behavior#behavior-collection-methods](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#behavior-collection-methods).
+
+### Extending behaviors
+**0.4.0+**
+
+The ability to import and extend one behavior, inside of another, see [Extending a behavior](https://github.com/area17/a17-behaviors/wiki/Extending-a-behavior).
+
+### Types of behaviors
+
+#### Critical behaviors
 
 These are behaviors imported into your main application JavaScript, that will be immediately available for initialisation, if required. Each included behavior will add to your initial application JavaScript size.
 
-### Dynamically imported
+#### Dynamically imported
 
 These are behaviors that are not included with the main application JavaScript and require Webpack to dynamically import them as they are required before initialising them. Once a behavior is loaded into memory, it will not be loaded again and so only file transfer per dynamic behavior will take place.
 
-### None-lazy behaviors
+#### None lazy behaviors
 
 When the corresponding DOM node(s) are detected with a `data-behavior` specified, then, if the behavior module is already loaded, the behavior will initialise, else an attempt to dynamically import the behavior before initialising will happen.
 
-### Lazy behaviors
+#### Lazy behaviors
 
 These are behaviors that are only initialised when they are about to be in the viewport. Optionally they can be set to only trigger at a certain breakpoint range also. If the behavior module is already loaded, the behavior will initialise, else an attempt to dynamically import the behavior before initialising will happen. By default are linked to `data-behavior-lazy` elements.
 
-### Dynamic and Lazy behavior differences
+#### Dynamic and Lazy behavior differences
 
 Any behavior can be dynamically imported if it is not already loaded. Essentially, the element has `data-behavior` then the behavior(s) will be run as soon as the node is detected, if the element has `data-behavior-lazy` then the behavior(s) will only be run when the element is near the viewpoint. So, if the element has `data-behavior` and the behavior module is loaded, it will be run immediately, if the behavior module isn't loaded, it will be imported and then run. If the the element has `data-behavior-lazy` then the same process happens, only now it doesn't happen immediately but when the element gets close to being in the viewport.
 
