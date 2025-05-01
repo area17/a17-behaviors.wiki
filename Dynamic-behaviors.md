@@ -1,8 +1,16 @@
-Dynamic behaviors are powered by [Webpack Dynamic Imports](https://webpack.js.org/guides/code-splitting/#dynamic-imports). If you want to use dynamic behaviors, you need a little more Webpack config to tell `manageBehaviors` and Webpack how to find dynamic behaviors so it can chunk and import them.
+Dynamic behaviors allow you to load behaviors as and when you require them, as opposed to bundling all your behaviors in your main application JS file. They require a little extra config based on your build stack to build and chunk the files:
 
-**Dynamic behaviors are currently not supported by [Vite](https://vitejs.dev/) due to some limitations from [Rollup](https://github.com/rollup/plugins/tree/master/packages/dynamic-import-vars#limitations).**
+* [Dynamic behaviors with Webpack](#dynamic-behaviors-with-webpack)
+* [Dynamic behaviors with Vite](#dynamic-behaviors-with-vite) (from `v0.5.0`)
 
-## File structure
+<sub><sup>Versions before `v0.5.0` didn't support dynamic behaviors with Vite due to some limitations from [Rollup](https://github.com/rollup/plugins/tree/master/packages/dynamic-import-vars#limitations)</sup></sub>
+
+
+## Dynamic behaviors with Webpack
+
+Dynamic behaviors with Webpack are powered by [Webpack Dynamic Imports](https://webpack.js.org/guides/code-splitting/#dynamic-imports).
+
+### File structure
 
 Firstly, lets assume the following folder structure:
 
@@ -20,7 +28,7 @@ That is, all your behavior JS files are in the same folder.
 
 The file names of your behaviors must match the behavior name - so if your behavior is called `accordion` your behavior JS filename will be `accordion.js`. When you run Webpack in production mode you may notice that it creates a chunk with a name like `845.js` - don't rename this, Webpack keeps a manifest internally for dynamic loading.
 
-## Additional optional depedency
+### Additional optional depedency
 
 [webpack-watch-files-plugin](https://www.npmjs.com/package/webpack-watch-files-plugin):
 
@@ -30,7 +38,7 @@ $ npm install webpack-watch-files-plugin
 
 Why? Dynamically imported behaviors aren't imported into the main application JS and so Webpack's watcher may not pick up on changes to dynamically imported behaviors, this `WatchExternalFilesPlugin` makes watching of dynamically imported behaviors more reliable.
 
-## Webpack config
+### Webpack config
 
 We need to send through some additional `process.env` variables:
 
@@ -88,7 +96,7 @@ And now Webpack will create chunks of all the behaviors in `/src/behaviors/` rea
 
 Then point `'process.env.BEHAVIORS_PATH'` to `JSON.stringify('/src/behaviors-dynamic/')` and make sure your references in `behaviors.js` point to `/behaviors-critical/`.
 
-## Component folders
+### Component folders
 
 What if all your behavior JS files aren't located in one single folder, but instead you have multiple component files and you want to use dynamic imports?
 
@@ -111,7 +119,7 @@ Well, in this case, you have 2 options.
 * Alias behaviors
 * Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
 
-### Alias behaviors
+#### Alias behaviors
 
 The simplist method is to use the Webpack config above and make behavior alises:
 
@@ -142,7 +150,7 @@ export default accordion;
 
 And now Webpack will create chunks of all the behaviors as though all your behavior src files lived in the same folder, you can split between critical and dynamic as needed.
 
-### Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
+#### Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
 
 Since `v0.1.8` you can also specify `process.env.BEHAVIORS_COMPONENT_PATHS` within your Webpack config.
 
@@ -194,3 +202,311 @@ module.exports = {
 ```
 
 And now Webpack will create chunks of all the JavaScript files it finds in `/components/` ready for importing when required by `manageBehaviors`; with the caveat being that this may include making chunks for JavaScript files you don't want chunks generating for and so your build task may take a fraction longer than necessary but now we don't have the same option splitting critical from dynamic behaviors.
+
+
+## Dynamic behaviors with Vite
+
+From `0.5.0` onwards, you can now dynamically load behaviors with a Vite setup.
+
+Dynamic behaviors with Vite are uses [Vite Glob Imports](https://vite.dev/guide/features#glob-import) to allow Vite to find and chunk files for import.
+
+### File structure
+
+Firstly, lets assume the following folder structure:
+
+```
+.
++-- /src/
+|   +-- application.js
+|   +-- behaviors.js
+|   +-- /behaviors-critical/
+|       +-- accordion.js
+|       +-- readMore.js
+|   +-- /behaviors-dynamic/
+|       +-- crossfadeImage.js
+|       +-- animateGradient.js
+```
+
+That is, all your critical behavior JS files are in the one folder and your dynamic behaviors are in a different folder. We do this for Vite as Vite will chunk all the behaviors you point it at, even ones in your main JS bundle (although practically this just means a few extra tiny JS files that never get loaded, so feel free to put all your behaviors in one folder).
+
+The file names of your behaviors must match the behavior name - so if your behavior is called `crossfadeImage` your behavior JS filename will be `crossfadeImage.js`. When you run Vite in production mode you may notice that it creates a chunk with a name like `crossfadeImage-CB5CZJJ0.js` - don't rename this, Vite keeps a manifest internally for dynamic loading.
+
+### A mix of components and shared behaviors
+
+It is possible to combine `BEHAVIORS_PATH` and `BEHAVIORS_COMPONENT_PATHS`. When attempting to load a dynamic behavior, `manageBehaviors` will first try `BEHAVIORS_COMPONENT_PATHS` to find a match and then try the `BEHAVIORS_PATH`:
+
+```JavaScript
+environmentPlugin({
+    MODE: mode,
+    BUILD: 'vite',
+    BEHAVIORS_PATH: '/behaviors-dynamic',
+    BEHAVIORS_EXTENSION: 'js',
+    BEHAVIORS_COMPONENT_PATHS: {
+      accordion: '/components/accordion/accordion.js',
+      readMore: '/components/readMore/readMore.js',
+    },
+})
+```
+
+### Vite Config
+
+Similar to the Webpack setup, we need to send through some additional `process.env` variables but we also need to set an alias for Vite to use and add a Vite glob import when initialising the behaviors.
+
+
+#### Step 1 - Add `@` alias inside `vite.config.js`
+
+```JavaScript
+resolve: {
+    alias: {
+        '@': resolve(__dirname, './src'), // this is the path your JavaScript folder
+    }
+},
+```
+
+This gives Vite somewhere to base its import glob from.
+
+#### Step 2 - Install [vite-plugin-environment](https://github.com/ElMassimo/vite-plugin-environment)
+
+```shell
+$ npm install vite-plugin-environment
+```
+
+This makes it easier for us to specify `process.env` variables during the Vite build.
+
+#### Step 3 - Set some `env` vars in `vite.config.js`
+
+Add `process.env` variables to tell A17 Behaviors and Vite where to find dynamically loaded behaviors:
+
+```JavaScript
+plugins: [
+    environmentPlugin({
+        MODE: mode,
+        BUILD: 'vite', // tells behaviors to use Vite build mode
+        BEHAVIORS_PATH: '/behaviors-dynamic', // the folder inside your JavaScript folder to find your behavior files
+        BEHAVIORS_EXTENSION: 'js', // the extension of your JS files
+    })
+],
+```
+
+So, our `vite.config.js` could be something like:
+
+```JavaScript
+import { resolve } from 'path'
+import { defineConfig } from 'vite'
+import environmentPlugin from 'vite-plugin-environment'
+
+export default ({ mode }) => defineConfig({
+    plugins: [
+        environmentPlugin({
+            MODE: mode,
+            BUILD: 'vite',
+            BEHAVIORS_PATH: '/behaviors-dynamic',
+            BEHAVIORS_EXTENSION: 'js',
+        })
+    ],
+    resolve: {
+        alias: {
+            '@': resolve(__dirname, './src'),
+        }
+    },
+    root: resolve(__dirname, './src'),
+    build: {
+        outDir: resolve(__dirname, './public'),
+        emptyOutDir: true,
+        assetsDir: '.',
+    }
+});
+```
+
+#### Step 4 - Add a Vite import glob to the FE application JS
+
+Finally we need to tell Vite to go explore your JS directory to create chunks of all the dynamic behaviors to import when required and also to help Vite build a manifest of what files to import. We do this by passing a `dynamicBehaviors` option to `manageBehaviors`.
+
+**Note:** this `import.meta.glob` is specific to Vite and will break any Webpack builds.
+
+```JavaScript
+manageBehaviors.init(Behaviors, {
+    breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
+    dynamicBehaviors: import.meta.glob('@/behaviors/*.js'), // NEW
+});
+```
+
+### Component folders
+
+What if all your behavior JS files aren't located in one single folder, but instead you have multiple component files and you want to use dynamic imports?
+
+Eg:
+
+```
+.
++-- /components/
+|   +-- /accordion/
+|       +-- accordion.js
+|   +-- /readMore/
+|       +-- readMore.js
++-- /src/
+|   +-- application.js
+|   +-- behaviors.js
+```
+
+Well, in this case, you have 2 options.
+
+* Alias behaviors
+* Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
+
+#### Alias behaviors
+
+The simplist method is to use the Vite config above and make behavior aliases:
+
+```
+.
++-- /components/
+|   +-- /accordion/
+|       +-- accordion.js
+|   +-- /readMore/
+|       +-- readMore.js
+|
++-- /src/
+|   +-- application.js
+|   +-- behaviors.js
+|   +--
+|   +-- /behaviors/
+|       +-- accordion.js
+|       +-- readMore.js
+```
+
+Where `/src/behaviors/accordion.js` contains:
+
+```JavaScript
+import accordion from '../../components/accordion/accordion';
+
+export default accordion;
+```
+
+And now Vite will create chunks of all the behaviors as though all your behavior src files lived in the same folder, you can split between critical and dynamic as needed.
+
+#### Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
+
+With the following file structure:
+
+```
+.
++-- /components/
+|   +-- /accordion/
+|       +-- accordion.js
+|   +-- /readMore/
+|       +-- readMore.js
++-- /src/
+|   +-- application.js
+|   +-- behaviors.js
+```
+
+##### Step 1 - Add `@` alias inside `vite.config.js`
+
+```JavaScript
+resolve: {
+    alias: {
+        '@': resolve(__dirname, './src'), // this is the path your JavaScript folder
+    }
+},
+```
+
+This gives Vite somewhere to base its import glob from.
+
+##### Step 2 - Install [vite-plugin-environment](https://github.com/ElMassimo/vite-plugin-environment)
+
+```shell
+$ npm install vite-plugin-environment
+```
+
+This makes it easier for us to specify `process.env` variables during the Vite build.
+
+##### Step 3 - Set some `env` vars in `vite.config.js`
+
+Add `process.env` variables to tell A17 Behaviors and Vite where to find dynamically loaded behaviors:
+
+```JavaScript
+plugins: [
+    environmentPlugin({
+        MODE: mode,
+        BUILD: 'vite', // tells behaviors to use Vite build mode
+        BEHAVIORS_EXTENSION: 'js', // the extension of your JS files
+        BEHAVIORS_COMPONENT_PATHS: { // name/path key/value pairs for each dynamic behavior
+          accordion: '/components/accordion/accordion.js',
+          readMore: '/components/readMore/readMore.js',
+        },
+    })
+],
+```
+
+So, our `vite.config.js` could be something like:
+
+```JavaScript
+import { resolve } from 'path'
+import { defineConfig } from 'vite'
+import environmentPlugin from 'vite-plugin-environment'
+
+export default ({ mode }) => defineConfig({
+    plugins: [
+        environmentPlugin({
+            MODE: mode,
+            BUILD: 'vite',
+            BEHAVIORS_EXTENSION: 'js',
+            BEHAVIORS_COMPONENT_PATHS: {
+              accordion: '/components/accordion/accordion.js',
+              readMore: '/components/readMore/readMore.js',
+            },
+        })
+    ],
+    resolve: {
+        alias: {
+            '@': resolve(__dirname, './src'),
+        }
+    },
+    root: resolve(__dirname, './src'),
+    build: {
+        outDir: resolve(__dirname, './public'),
+        emptyOutDir: true,
+        assetsDir: '.',
+    }
+});
+```
+
+##### Step 4 - Add a Vite import glob to the FE application JS
+
+Finally we need to tell Vite to go explore your JS directory to create chunks of all the dynamic behaviors to import when required and also to help Vite build a manifest of what files to import. We do this by passing a `dynamicBehaviors` option to `manageBehaviors`.
+
+**Note:** this `import.meta.glob` is specific to Vite and will break any Webpack builds.
+
+```JavaScript
+manageBehaviors.init(Behaviors, {
+    breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
+    dynamicBehaviors: import.meta.glob('@/components/**/*.js'), // NEW
+});
+```
+
+You can also specify multiple locations for Vite to check:
+
+```JavaScript
+dynamicBehaviors: import.meta.glob(['@/behaviors-dynamic/*.js', '@/components/**/*.js']),
+```
+
+### A mix of components and shared behaviors
+
+It is possible to combine `BEHAVIORS_PATH` and `BEHAVIORS_COMPONENT_PATHS`. When attempting to load a dynamic behavior, `manageBehaviors` will first try `BEHAVIORS_COMPONENT_PATHS` to find a match and then try the `BEHAVIORS_PATH`:
+
+```JavaScript
+environmentPlugin({
+    MODE: mode,
+    BUILD: 'vite',
+    BEHAVIORS_PATH: '/behaviors-dynamic',
+    BEHAVIORS_EXTENSION: 'js',
+    BEHAVIORS_COMPONENT_PATHS: {
+      accordion: '/components/accordion/accordion.js',
+      readMore: '/components/readMore/readMore.js',
+    },
+})
+```
+
+**Note:** this is not currently possible with Webpack, only with Vite
+

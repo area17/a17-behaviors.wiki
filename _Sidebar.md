@@ -38,6 +38,8 @@
   * [Sub behaviors](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#sub-behaviors)
 * [Extending a behavior](https://github.com/area17/a17-behaviors/wiki/Extending-a-behavior)
 * [Dynamic behaviors](https://github.com/area17/a17-behaviors/wiki/Dynamic-behaviors)
+  * [Dynamic behaviors with Webpack](https://github.com/area17/a17-behaviors/wiki/Dynamic-behaviors#dynamic-behaviors-with-webpack)
+  * [Dynamic behaviors with Vite](https://github.com/area17/a17-behaviors/wiki/Dynamic-behaviors#dynamic-behaviors-with-vite)
 * [Lazy behaviors](https://github.com/area17/a17-behaviors/wiki/Lazy-behaviors)
 * [Media query scoping](https://github.com/area17/a17-behaviors/wiki/Media-query-scoping)
 * [Lazy behaviors media query scoping](https://github.com/area17/a17-behaviors/wiki/Lazy-behavior-media-query-scoping)
