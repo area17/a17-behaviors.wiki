@@ -25,7 +25,11 @@ It helps keep your JavaScript modular, discoverable, and maintainable by clearly
 - 👉 [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started) — Set up and use A17 Behaviors in your project
 - 🧠 [Core Concepts](https://github.com/area17/a17-behaviors/wiki/Core-Concepts) — Learn how behaviors are created, managed, and extended
 - ⚙️ [Setup](https://github.com/area17/a17-behaviors/wiki/Setup) — required CSS, importing multiple behaviors, lazy initializing, dynamic imports, and bundler integration
-- 📖 [API Reference](https://github.com/area17/a17-behaviors/wiki/API-Reference) — Details of exported functions and lifecycle methods
-- 🧼 [Best Practices](https://github.com/area17/a17-behaviors/wiki/Best-Practices) — Recommendations for structure and performance
-- 🆘 [Troubleshooting](https://github.com/area17/a17-behaviors/wiki/Troubleshooting) — Common issues and debugging tips
+- 📖 [manageBehavior options](https://github.com/area17/a17-behaviors/wiki/manageBehavior-options)
+- 📖 [manageBehavior events](https://github.com/area17/a17-behaviors/wiki/manageBehavior-events)
+- 📖 [Anatomy of a behavior](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior)
+- 📖 [Extending a behavior](https://github.com/area17/a17-behaviors/wiki/Extending-a-behavior)
+- 📖 [Lazy behaviors](https://github.com/area17/a17-behaviors/wiki/Lazy-behaviors)
+- 📖 [Media query scoping](https://github.com/area17/a17-behaviors/wiki/Media-query-scoping)
+- 📖 [Lazy behaviors media query scoping](https://github.com/area17/a17-behaviors/wiki/Lazy-behavior-media-query-scoping)
 - 🤝 [Contributing](https://github.com/area17/a17-behaviors/wiki/Contributing) — How to contribute and report issues
