@@ -1,7 +1,6 @@
 - **[Home](https://github.com/area17/a17-behaviors/wiki/)**
-  - [Overview of A17 Behaviors(https://github.com/area17/a17-behaviors/wiki/)
+  - [Overview of A17 Behaviors](https://github.com/area17/a17-behaviors/wiki/)
   - [Key features](https://github.com/area17/a17-behaviors/wiki#key-features)
-  - Links to installation and usage guides
 - **[Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started)**
   - [Installation](https://github.com/area17/a17-behaviors/wiki/Getting-Started#Installation)
   - [Basic Usage](https://github.com/area17/a17-behaviors/wiki/Getting-Started#Basic-Usage)
