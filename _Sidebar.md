@@ -24,7 +24,7 @@
     - [Vite setup](https://github.com/area17/a17-behaviors/wiki/Setup#Vite-setup)
       - [Dynamic behaviors with Vite](https://github.com/area17/a17-behaviors/wiki/Setup#Dynamicbehaviors-with-Vite)
     - [Webpack setup](https://github.com/area17/a17-behaviors/wiki/Setup#Webpack-setup)
-      - [Dynamic behaviors with Webpack](https://github.com/area17/a17-behaviors/wiki/Setup#Dynamic behaviors-with-Webpack)
+      - [Dynamic behaviors with Webpack](https://github.com/area17/a17-behaviors/wiki/Setup#Dynamic-behaviors-with-Webpack)
 - **[manageBehavior options](https://github.com/area17/a17-behaviors/wiki/manageBehavior-options)**
   - [With critical behaviors](https://github.com/area17/a17-behaviors/wiki/manageBehavior-options#with-critical-behaviors)
   - [Without exposing a global `behaviors` object](https://github.com/area17/a17-behaviors/wiki/manageBehavior-options#without-exposing-a-global-behaviors-object)
