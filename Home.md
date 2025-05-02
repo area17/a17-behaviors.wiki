@@ -1,4 +1,4 @@
-![A17 Behaviors(https://raw.githubusercontent.com/area17/a17-behaviors/refs/heads/main/logo.png?raw=true "A17 Behaviors")
+![A17 Behaviors](https://raw.githubusercontent.com/area17/a17-behaviors/refs/heads/main/logo.png)
 
 &nbsp;
 
