@@ -15,6 +15,8 @@
 
 ⭐️ For information on building your JavaScript in Vite and Webpack, see **[Building JS files with A17 Behaviors](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors)**
 
+---
+
 ## 🧪 Required CSS
 
 To enable breakpoint checking we need a way for the JavaScript to easily be able to determine the currently active breakpoint, this simple CSS allows this.
@@ -24,31 +26,31 @@ Set up `:root` variables changing a `--breakpoint` value at each of your breakpo
 ```CSS
 <style>
     :root {
-      --breakpoint: xs;
+      --breakpoint: 'xs';
     }
     @media screen and (min-width: 544px) {
       :root {
-        --breakpoint: sm;
+        --breakpoint: 'sm';
       }
     }
     @media screen and (min-width: 650px) {
       :root {
-        --breakpoint: md;
+        --breakpoint: 'md';
       }
     }
     @media screen and (min-width: 990px) {
       :root {
-        --breakpoint: lg;
+        --breakpoint: 'lg';
       }
     }
     @media screen and (min-width: 1300px) {
       :root {
-        --breakpoint: xl;
+        --breakpoint: 'xl';
       }
     }
     @media screen and (min-width: 1520px) {
       :root {
-        --breakpoint: xxl;
+        --breakpoint: 'xxl';
       }
     }
 </style>
@@ -72,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showAlert,
         ...
     }, {
-        breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
+        breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'], // tell this app what your breakpoint names are, in size order, manageBehaviors will read a CSS variable and compare for media scoped behaviors
     });
 });
 ```
@@ -94,27 +96,30 @@ import * as Behaviors from './behaviors';
 
 document.addEventListener('DOMContentLoaded', () => {
     manageBehaviors.init(Behaviors, {
-        breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
+        breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'], // tell this app what your breakpoint names are, in size order, manageBehaviors will read a CSS variable and compare for media scoped behaviors
     });
 });
 ```
 
 ## `manageBehaviors` Options
 
-### With "critical behaviors"
+### Exposing a global `behaviors` object
+
+Useful for [Behavior debugging](#Behavior-debugging):
 
 ```JavaScript
 import { manageBehaviors } from '@area17/a17-behaviors';
 import * as Behaviors from './behaviors'; // Critical behaviors
 
-window.A17 = window.A17 || {}; // currently namespaced name *is* important
-window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']; // tell this app what your breakpoint names are, in size order, manageBehaviors will read a CSS variable and compare for media scoped behaviors
+window.A17 = window.A17 || {};
 
 document.addEventListener('DOMContentLoaded', () => {
     // expose manageBehaviors
     window.A17.behaviors = manageBehaviors;
     // init behaviors!
-    window.A17.behaviors.init(Behaviors);
+    window.A17.behaviors.init(Behaviors, {
+        breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
+    });
 });
 ```
 
@@ -124,12 +129,11 @@ document.addEventListener('DOMContentLoaded', () => {
 import { manageBehaviors } from '@area17/a17-behaviors';
 import * as Behaviors from './behaviors'; // Critical behaviors
 
-window.A17 = window.A17 || {}; // currently namespaced name *is* important
-window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']; // currently, breakpoints need to be exposed globally for breakpoint checking to work
-
 document.addEventListener('DOMContentLoaded', () => {
     // init behaviors!
-    manageBehaviors.init(Behaviors);
+    manageBehaviors.init(BehaviorsBehaviors, {
+        breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
+    });
 });
 ```
 
@@ -140,25 +144,21 @@ Maybe you want to dynamically load all your behaviors for the smallest possible 
 ```JavaScript
 import { manageBehaviors } from '@area17/a17-behaviors';
 
-window.A17 = window.A17 || {};
-
 document.addEventListener('DOMContentLoaded', () => {
-    window.A17.behaviors = manageBehaviors;
-    window.A17.behaviors.init(null, {
+    manageBehaviors.init(null, {
         breakpoints: ['sm', 'md', 'lg', 'xl']
     });
 });
 ```
 
-Note: It is likely you're going to want to bundle and import at least some of your behaviors, for key items above the fold and mission critical items.
+**Note:** It is likely you're going to want to bundle and import at least some of your behaviors, for key items above the fold and mission critical items.
 
 ### Data attribute options
 
 If you don't want to use `data-behavior` as your binding attribute, you can alter this:
 
 ```JavaScript
-window.A17.behaviors = manageBehaviors;
-window.A17.behaviors.init(Behaviors, {
+manageBehaviors.init(Behaviors, {
   dataAttr: 'action',
   lazyAttr: 'action-lazy',
   breakpoints: ['sm', 'md', 'lg', 'xl']
@@ -171,12 +171,14 @@ Then you'd want to use `data-action` and `data-action-lazy` in your markup:
 <button data-action="showAlert">Click me</button>
 ```
 
+⭐️ For information about lazy behaviors, see [Lazy behaviors](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#lazy-behaviors).
+
 ### Intersection options
 
-For lazy loaded behaviors, `manageBehaviors` uses an [`IntersectionObserver`](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API) to watch for elements entering the viewport. The default `rootMargin` is set to `20%` - that is, when the element comes within 20% of the viewport, the observer reports an intersection. You can change this threshold and the the other [`IntersectionObserver` options](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/IntersectionObserver#parameters) by setting `intersectionOptions`:
+For lazy behaviors, `manageBehaviors` uses an [`IntersectionObserver`](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API) to watch for elements entering the viewport. The default `rootMargin` is set to `20%` - that is, when the element comes within 20% of the viewport, the observer reports an intersection. You can change this threshold and the the other [`IntersectionObserver` options](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/IntersectionObserver#parameters) by setting `intersectionOptions`:
 
 ```JavaScript
-  window.A17.behaviors.init(Behaviors, {
+  manageBehaviors.init(Behaviors, {
     intersectionOptions: {
       rootMargin: '50%',
     },
@@ -204,11 +206,12 @@ import { manageBehaviors } from '@area17/a17-behaviors';
 import * as Behaviors from './behaviors';
 
 window.A17 = window.A17 || {};
-window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'];
 
 document.addEventListener('DOMContentLoaded', () => {
     window.A17.behaviors = manageBehaviors;
-    window.A17.behaviors.init(Behaviors);
+    window.A17.behaviors.init(Behaviors, {
+      breakpoints: ['sm', 'md', 'lg', 'xl'],
+    });
 });
 ```
 
