@@ -1,3 +1,5 @@
+## 🧪 Example behavior
+
 The basic structure of your behaviors are as follows:
 
 ```HTML
@@ -40,7 +42,7 @@ const MyBehavior = createBehavior(
 export default MyBehavior;
 ```
 
-## Parameters
+## ⚙️ Parameters
 
 `createBehavior` expects 3 parameters, all of them are required:
 
@@ -48,7 +50,7 @@ export default MyBehavior;
 2. `object` - behavior `methods`, can be empty
 3. `object` - behavior `lifecycle`, can be empty
 
-## Lifecycle methods:
+## 🔄 Lifecycle methods:
 
 All lifecycle methods are optional, although if you fail to specify an `init` the behavior won't be initialised.
 
@@ -82,7 +84,7 @@ const MyBehavior = createBehavior(
 );
 ```
 
-## Methods, variables and `this`
+## 📦 Methods, variables and `this`
 
 Take the following example:
 
@@ -357,7 +359,7 @@ Or, if you don't want to rely on the `AbortController`, remember to `off()` all 
 
 **Note:** in version `v0.5.1` `this.$node` is automatically returned as a behavior collection, between `v0.3.0` and `v0.5.1` you would need to `this.$node = this.getChild(this.$node)` to use `on` and `off` with `this.$node`.
 
-## Sub Behaviors
+## ⚡️ Sub Behaviors
 
 A behavior can also launch a sub behavior if required - this means one behavior can run another. Adding a sub behavior tells the main `manageBehaviors` instance to initialise the behavior and it is then tracked as any other, which means any behavior named options and behavior named children in and on the parent node, will be accessible to the sub behaviors.
 
