@@ -19,19 +19,19 @@
 - **[Setup](https://github.com/area17/a17-behaviors/wiki/Setup)**
   - [Required CSS](https://github.com/area17/a17-behaviors/wiki/Setup#Required-CSS)
   - [Importing multiple behaviors](https://github.com/area17/a17-behaviors/wiki/Setup#Importing-multple-behaviors)
-  - [Building JS files with A17 Behaviors](https://github.com/area17/a17-behaviors/wiki/Setup#Building-JS-files-with-A17-Behaviors)
-    - [Key difference between `dev` and `prod`](https://github.com/area17/a17-behaviors/wiki/Setup#Key-difference-between-dev-and-prod)
-    - [Vite setup](https://github.com/area17/a17-behaviors/wiki/Setup#Vite-setup)
-      - [Dynamic behaviors with Vite](https://github.com/area17/a17-behaviors/wiki/Setup#Dynamicbehaviors-with-Vite)
-    - [Webpack setup](https://github.com/area17/a17-behaviors/wiki/Setup#Webpack-setup)
-      - [Dynamic behaviors with Webpack](https://github.com/area17/a17-behaviors/wiki/Setup#Dynamic-behaviors-with-Webpack)
-- **[manageBehavior options](https://github.com/area17/a17-behaviors/wiki/manageBehavior-options)**
-  - [With critical behaviors](https://github.com/area17/a17-behaviors/wiki/manageBehavior-options#with-critical-behaviors)
-  - [Without exposing a global `behaviors` object](https://github.com/area17/a17-behaviors/wiki/manageBehavior-options#without-exposing-a-global-behaviors-object)
-  - [Critical behaviors](https://github.com/area17/a17-behaviors/wiki/manageBehavior-options#no-critical-behaviors)
-  - [Data attribute options](https://github.com/area17/a17-behaviors/wiki/manageBehavior-options#data-attribute-options)
-  - [Intersection options](https://github.com/area17/a17-behaviors/wiki/manageBehavior-options#intersection-options)
-- **[manageBehavior events](https://github.com/area17/a17-behaviors/wiki/manageBehavior-events)**
+  - [manageBehavior options](https://github.com/area17/a17-behaviors/wiki/Setup#manageBehaviors-Options)
+    - [With critical behaviors](https://github.com/area17/a17-behaviors/wiki/Setup#with-critical-behaviors)
+    - [Without exposing a global `behaviors` object](https://github.com/area17/a17-behaviors/wiki/Setup#without-exposing-a-global-behaviors-object)
+    - [Critical behaviors](https://github.com/area17/a17-behaviors/wiki/Setup#no-critical-behaviors)
+    - [Data attribute options](https://github.com/area17/a17-behaviors/wiki/Setup#data-attribute-options)
+    - [Intersection options](https://github.com/area17/a17-behaviors/wiki/Setup#intersection-options)
+  - [manageBehavior events](https://github.com/area17/a17-behaviors/wiki/Setup#manageBehaviors-events)
+- **[Building JS files with A17 Behaviors](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors)**
+  - [Key difference between `dev` and `prod`](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Key-difference-between-dev-and-prod)
+  - [Vite setup](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Vite-setup)
+    - [Dynamic behaviors with Vite](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Dynamicbehaviors-with-Vite)
+  - [Webpack setup](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Webpack-setup)
+    - [Dynamic behaviors with Webpack](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Dynamic-behaviors-with-Webpack)
 - **[Anatomy of a behavior](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior)**
   - [Parameters](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#parameters)
   - [Lifecycle methods](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#lifecycle-methods)

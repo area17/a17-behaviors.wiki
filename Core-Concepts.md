@@ -20,9 +20,9 @@ This wiki covers behavior options, lazy behaviors, dynamic imports, setup, and d
 
 The library includes three core functions:
 
-- **`manageBehaviors`** – Watches the DOM and triggers lifecycle methods as elements are added, removed, or enter/exit the viewport.
-- **`createBehavior`** – Converts a structured object into a behavior with scoped methods and lifecycle hooks.
-- **`extendBehavior`** – Allows you to modify or extend an existing behavior.
+- `manageBehaviors` – Watches the DOM and triggers lifecycle methods as elements are added, removed, or enter/exit the viewport.
+- `createBehavior` – Converts a structured object into a behavior with scoped methods and lifecycle hooks.
+- `extendBehavior` – Allows you to modify or extend an existing behavior.
 
 ---
 

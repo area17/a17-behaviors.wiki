@@ -89,578 +89,97 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 ```
 
-## Building JS files with A17 Behaviors
+## `manageBehaviors` Options
 
-### Key difference between `dev` and `prod`
-
-Is sending `process.env.MODE = 'development'` instead of `process.env.MODE = 'production'`. This allows for additional debugging options when running behaviors in the browser. If you don't require them, then you don't need to send any `process.env.MODE`.
-
-### ⚙️ Vite setup
-
-See [Vite's setup guide](https://vite.dev/guide/) to set up your project with Vite, it should pick up your application JS and the only thing you may want to do is to include `process.env.MODE` to swap between `development` and `production` modes.
-
-#### Sending `process.env.MODE` inside `vite.config.js`
+### With "critical behaviors"
 
 ```JavaScript
-import { resolve } from 'path'
-import { defineConfig } from 'vite'
-import environmentPlugin from 'vite-plugin-environment'
+import { manageBehaviors } from '@area17/a17-behaviors';
+import * as Behaviors from './behaviors'; // Critical behaviors
 
-export default ({ mode }) => defineConfig({
-    plugins: [
-        environmentPlugin({
-            MODE: mode,
-        })
-    ],
+window.A17 = window.A17 || {}; // currently namespaced name *is* important
+window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']; // tell this app what your breakpoint names are, in size order, manageBehaviors will read a CSS variable and compare for media scoped behaviors
+
+document.addEventListener('DOMContentLoaded', () => {
+    // expose manageBehaviors
+    window.A17.behaviors = manageBehaviors;
+    // init behaviors!
+    window.A17.behaviors.init(Behaviors);
 });
 ```
 
-#### Dynamic behaviors with Vite
-
-Dynamic behaviors allow you to load behaviors as and when you require them, as opposed to bundling all your behaviors in your main application JS file. They require a little extra config based on your build stack to build and chunk the files.
-
-**Note** Versions before `v0.5.0` didn't support dynamic behaviors with Vite due to some limitations from [Rollup](https://github.com/rollup/plugins/tree/master/packages/dynamic-import-vars#limitations)
-
-##### Step 1 - Add `@` alias inside `vite.config.js`
+### Without exposing a global `behaviors` object
 
 ```JavaScript
-resolve: {
-    alias: {
-        '@': resolve(__dirname, './src'), // this is the path your JavaScript folder
-    }
-},
+import { manageBehaviors } from '@area17/a17-behaviors';
+import * as Behaviors from './behaviors'; // Critical behaviors
+
+window.A17 = window.A17 || {}; // currently namespaced name *is* important
+window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']; // currently, breakpoints need to be exposed globally for breakpoint checking to work
+
+document.addEventListener('DOMContentLoaded', () => {
+    // init behaviors!
+    manageBehaviors.init(Behaviors);
+});
 ```
 
-This gives Vite somewhere to base its import glob from.
+### No "critical behaviors"
 
-##### Step 2 - Install [vite-plugin-environment](https://github.com/ElMassimo/vite-plugin-environment)
-
-```shell
-$ npm install vite-plugin-environment
-```
-
-This makes it easier for us to specify `process.env` variables during the Vite build.
-
-##### Step 3 - Set some `env` vars in `vite.config.js`
-
-Add `process.env` variables to tell A17 Behaviors and Vite where to find dynamically loaded behaviors:
+Maybe you want to dynamically load all your behaviors for the smallest possible initial JavaScript load:
 
 ```JavaScript
-plugins: [
-    environmentPlugin({
-        MODE: mode,
-        BUILD: 'vite', // tells behaviors to use Vite build mode
-        BEHAVIORS_PATH: '/behaviors-dynamic', // the folder inside your JavaScript folder to find your behavior files
-        BEHAVIORS_EXTENSION: 'js', // the extension of your JS files
-    })
-],
+import { manageBehaviors } from '@area17/a17-behaviors';
+
+window.A17 = window.A17 || {};
+
+document.addEventListener('DOMContentLoaded', () => {
+    window.A17.behaviors = manageBehaviors;
+    window.A17.behaviors.init(null, {
+        breakpoints: ['sm', 'md', 'lg', 'xl']
+    });
+});
 ```
 
-So, our `vite.config.js` could be something like:
+Note: It is likely you're going to want to bundle and import at least some of your behaviors, for key items above the fold and mission critical items.
+
+### Data attribute options
+
+If you don't want to use `data-behavior` as your binding attribute, you can alter this:
 
 ```JavaScript
-import { resolve } from 'path'
-import { defineConfig } from 'vite'
-import environmentPlugin from 'vite-plugin-environment'
+window.A17.behaviors = manageBehaviors;
+window.A17.behaviors.init(Behaviors, {
+  dataAttr: 'action',
+  lazyAttr: 'action-lazy',
+  breakpoints: ['sm', 'md', 'lg', 'xl']
+});
+```
 
-export default ({ mode }) => defineConfig({
-    plugins: [
-        environmentPlugin({
-            MODE: mode,
-            BUILD: 'vite',
-            BEHAVIORS_PATH: '/behaviors-dynamic',
-            BEHAVIORS_EXTENSION: 'js',
-        })
-    ],
-    resolve: {
-        alias: {
-            '@': resolve(__dirname, './src'),
-        }
+Then you'd want to use `data-action` and `data-action-lazy` in your markup:
+
+```HTML
+<button data-action="showAlert">Click me</button>
+```
+
+### Intersection options
+
+For lazy loaded behaviors, `manageBehaviors` uses an [`IntersectionObserver`](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API) to watch for elements entering the viewport. The default `rootMargin` is set to `20%` - that is, when the element comes within 20% of the viewport, the observer reports an intersection. You can change this threshold and the the other [`IntersectionObserver` options](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/IntersectionObserver#parameters) by setting `intersectionOptions`:
+
+```JavaScript
+  window.A17.behaviors.init(Behaviors, {
+    intersectionOptions: {
+      rootMargin: '50%',
     },
-    root: resolve(__dirname, './src'),
-    build: {
-        outDir: resolve(__dirname, './public'),
-        emptyOutDir: true,
-        assetsDir: '.',
-    }
-});
+    breakpoints: ['sm', 'md', 'lg', 'xl']
+  });
 ```
 
-##### Step 4 - Add a Vite import glob to the FE application JS
+## `manageBehaviors` Events
 
-Finally we need to tell Vite to go explore your JS directory to create chunks of all the dynamic behaviors to import when required and also to help Vite build a manifest of what files to import. We do this by passing a `dynamicBehaviors` option to `manageBehaviors`.
+`manageBehaviors` also fires some events that may come in useful to you (they're used inside of `manageBehaviors` and `createBehaviors`):
 
-**Note:** this `import.meta.glob` is specific to Vite and will break any Webpack builds.
+* a debounced resize event: `window.addEventListener('resized', () => {});`
+* a media query changed event: `window.addEventListener('mediaQueryUpdated', () => {});`
 
-```JavaScript
-manageBehaviors.init(Behaviors, {
-    breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
-    dynamicBehaviors: import.meta.glob('@/behaviors/*.js'), // NEW
-});
-```
-
-#### Component folders
-
-What if all your behavior JS files aren't located in one single folder, but instead you have multiple component files and you want to use dynamic imports?
-
-Eg:
-
-```
-.
-+-- /components/
-|   +-- /accordion/
-|       +-- accordion.js
-|   +-- /readMore/
-|       +-- readMore.js
-+-- /src/
-|   +-- application.js
-|   +-- behaviors.js
-```
-
-Well, in this case, you have 2 options.
-
-* Alias behaviors
-* Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
-
-##### Alias behaviors
-
-The simplist method is to use the Vite config above and make behavior aliases:
-
-```
-.
-+-- /components/
-|   +-- /accordion/
-|       +-- accordion.js
-|   +-- /readMore/
-|       +-- readMore.js
-|
-+-- /src/
-|   +-- application.js
-|   +-- behaviors.js
-|   +--
-|   +-- /behaviors/
-|       +-- accordion.js
-|       +-- readMore.js
-```
-
-Where `/src/behaviors/accordion.js` contains:
-
-```JavaScript
-import accordion from '../../components/accordion/accordion';
-
-export default accordion;
-```
-
-And now Vite will create chunks of all the behaviors as though all your behavior src files lived in the same folder, you can split between critical and dynamic as needed.
-
-##### Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
-
-With the following file structure:
-
-```
-.
-+-- /components/
-|   +-- /accordion/
-|       +-- accordion.js
-|   +-- /readMore/
-|       +-- readMore.js
-+-- /src/
-|   +-- application.js
-|   +-- behaviors.js
-```
-
-###### Step 1 - Add `@` alias inside `vite.config.js`
-
-```JavaScript
-resolve: {
-    alias: {
-        '@': resolve(__dirname, './src'), // this is the path your JavaScript folder
-    }
-},
-```
-
-This gives Vite somewhere to base its import glob from.
-
-###### Step 2 - Install [vite-plugin-environment](https://github.com/ElMassimo/vite-plugin-environment)
-
-```shell
-$ npm install vite-plugin-environment
-```
-
-This makes it easier for us to specify `process.env` variables during the Vite build.
-
-###### Step 3 - Set some `env` vars in `vite.config.js`
-
-Add `process.env` variables to tell A17 Behaviors and Vite where to find dynamically loaded behaviors:
-
-```JavaScript
-plugins: [
-    environmentPlugin({
-        MODE: mode,
-        BUILD: 'vite', // tells behaviors to use Vite build mode
-        BEHAVIORS_EXTENSION: 'js', // the extension of your JS files
-        BEHAVIORS_COMPONENT_PATHS: { // name/path key/value pairs for each dynamic behavior
-          accordion: '/components/accordion/accordion.js',
-          readMore: '/components/readMore/readMore.js',
-        },
-    })
-],
-```
-
-So, our `vite.config.js` could be something like:
-
-```JavaScript
-import { resolve } from 'path'
-import { defineConfig } from 'vite'
-import environmentPlugin from 'vite-plugin-environment'
-
-export default ({ mode }) => defineConfig({
-    plugins: [
-        environmentPlugin({
-            MODE: mode,
-            BUILD: 'vite',
-            BEHAVIORS_EXTENSION: 'js',
-            BEHAVIORS_COMPONENT_PATHS: {
-              accordion: '/components/accordion/accordion.js',
-              readMore: '/components/readMore/readMore.js',
-            },
-        })
-    ],
-    resolve: {
-        alias: {
-            '@': resolve(__dirname, './src'),
-        }
-    },
-    root: resolve(__dirname, './src'),
-    build: {
-        outDir: resolve(__dirname, './public'),
-        emptyOutDir: true,
-        assetsDir: '.',
-    }
-});
-```
-
-###### Step 4 - Add a Vite import glob to the FE application JS
-
-Finally we need to tell Vite to go explore your JS directory to create chunks of all the dynamic behaviors to import when required and also to help Vite build a manifest of what files to import. We do this by passing a `dynamicBehaviors` option to `manageBehaviors`.
-
-**Note:** this `import.meta.glob` is specific to Vite and will break any Webpack builds.
-
-```JavaScript
-manageBehaviors.init(Behaviors, {
-    breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
-    dynamicBehaviors: import.meta.glob('@/components/**/*.js'), // NEW
-});
-```
-
-You can also specify multiple locations for Vite to check:
-
-```JavaScript
-dynamicBehaviors: import.meta.glob(['@/behaviors-dynamic/*.js', '@/components/**/*.js']),
-```
-
-#### A mix of components and shared behaviors
-
-It is possible to combine `BEHAVIORS_PATH` and `BEHAVIORS_COMPONENT_PATHS`. When attempting to load a dynamic behavior, `manageBehaviors` will first try `BEHAVIORS_COMPONENT_PATHS` to find a match and then try the `BEHAVIORS_PATH`:
-
-```JavaScript
-environmentPlugin({
-    MODE: mode,
-    BUILD: 'vite',
-    BEHAVIORS_PATH: '/behaviors-dynamic',
-    BEHAVIORS_EXTENSION: 'js',
-    BEHAVIORS_COMPONENT_PATHS: {
-      accordion: '/components/accordion/accordion.js',
-      readMore: '/components/readMore/readMore.js',
-    },
-})
-```
-
-**Note:** this is not currently possible with Webpack, only with Vite
-
-### ⚙️ Webpack setup
-
-#### Installation
-
-```console
-$ npm install @area17/a17-behaviors
-$ npm install webpack
-$ npm install webpack-cli
-$ npm install webpack-merge
-$ npm install webpack-watch-files-plugin
-```
-
-#### Webpack config
-
-Webpack configuration is a world and mystery all to itself sometimes. This setup guide assumes Webpack 5. Your exact set up will change depending on your project needs, this example intentionally keeps it simple.
-
-This set up is split into 3 files:
-
-* `webpack.common.js` - shared set up between environments
-* `webpack.dev.js` - development specific setup (you may want to include [Webpack dev server](https://webpack.js.org/configuration/dev-server/) here)
-* `webpack.prod.js` - production code specific set up
-
-For dynamic behaviors, there is a little more Webpack setup required, see [Dynamic behaviors](https://github.com/area17/a17-behaviors/wiki/Dynamic-behaviors).
-
-##### `webpack.common.js`
-
-```JavaScript
-const path = require('path');
-const webpack = require('webpack');
-
-module.exports = {
-  entry: {
-    application: './src/application.js',
-  },
-  output: {
-    filename: '[name].js',
-    path: path.resolve(__dirname, 'public'),
-    clean: true,
-    publicPath: process.env.ASSET_PATH || '/'
-  }
-};
-```
-
-##### `webpack.dev.js`
-
-```JavaScript
-const webpack = require('webpack');
-const path = require('path');
-const { merge } = require('webpack-merge');
-const common = require('./webpack.common.js');
-
-module.exports = merge(common, {
-  mode: 'development',
-  devtool: 'inline-source-map',
-  plugins: [
-    new webpack.DefinePlugin({
-      'process.env.MODE': JSON.stringify('development'),
-    }),
-  ]
-});
-```
-
-##### `webpack.prod.js`
-
-```JavaScript
-const webpack = require('webpack');
-const { merge } = require('webpack-merge');
-const common = require('./webpack.common.js');
-
-module.exports = merge(common, {
-  mode: 'production',
-  plugins: [
-    new webpack.DefinePlugin({
-      'process.env.MODE': JSON.stringify('production'),
-    }),
-  ],
-});
-```
-
-##### Build JS
-
-In your terminal, in your project root directory:
-
-```console
-$ webpack --config webpack.dev.js
-```
-
-#### Dynamic behaviors with Webpack
-
-Dynamic behaviors allow you to load behaviors as and when you require them, as opposed to bundling all your behaviors in your main application JS file. They require a little extra config based on your build stack to build and chunk the files.
-
-Dynamic behaviors with Webpack are powered by [Webpack Dynamic Imports](https://webpack.js.org/guides/code-splitting/#dynamic-imports).
-
-##### File structure
-
-Firstly, lets assume the following folder structure:
-
-```
-.
-+-- /src/
-|   +-- application.js
-|   +-- behaviors.js
-|   +-- /behaviors/
-|       +-- accordion.js
-|       +-- readMore.js
-```
-
-That is, all your behavior JS files are in the same folder.
-
-The file names of your behaviors must match the behavior name - so if your behavior is called `accordion` your behavior JS filename will be `accordion.js`. When you run Webpack in production mode you may notice that it creates a chunk with a name like `845.js` - don't rename this, Webpack keeps a manifest internally for dynamic loading.
-
-##### Additional optional depedency
-
-[webpack-watch-files-plugin](https://www.npmjs.com/package/webpack-watch-files-plugin):
-
-```bash
-$ npm install webpack-watch-files-plugin
-```
-
-Why? Dynamically imported behaviors aren't imported into the main application JS and so Webpack's watcher may not pick up on changes to dynamically imported behaviors, this `WatchExternalFilesPlugin` makes watching of dynamically imported behaviors more reliable.
-
-##### Webpack config
-
-We need to send through some additional `process.env` variables:
-
-```JavaScript
-new webpack.DefinePlugin({
-  'process.env.BEHAVIORS_PATH': JSON.stringify('/src/behaviors/'), // required for dynamically loaded behaviors, tells A17-Behaviors where your behavior JS files live
-  'process.env.BEHAVIORS_EXTENSION': JSON.stringify('js') // required for dynamically loaded behaviors, tells A17-Behaviors what your JS file extension is
-}),
-```
-
-So, our `webpack.common.js` would be something like:
-
-```JavaScript
-const path = require('path');
-const webpack = require('webpack');
-const WatchExternalFilesPlugin = require('webpack-watch-files-plugin').default;
-
-module.exports = {
-  entry: {
-    application: './src/application.js',
-  },
-  output: {
-    filename: '[name].js',
-    path: path.resolve(__dirname, 'public'),
-    clean: true,
-    publicPath: process.env.ASSET_PATH || '/'
-  },
-  plugins: [
-    new WatchExternalFilesPlugin({
-      files: ['./src/behaviors/*.js']
-    }),
-    new webpack.DefinePlugin({
-      'process.env.BEHAVIORS_PATH': JSON.stringify('/src/behaviors/'),
-      'process.env.BEHAVIORS_EXTENSION': JSON.stringify('js')
-    }),
-  ]
-};
-```
-
-This will make `process.env.BEHAVIORS_PATH` and `process.env.BEHAVIORS_EXTENSION` available as variables within your application JavaScript.
-
-And now Webpack will create chunks of all the behaviors in `/src/behaviors/` ready for importing when required by `manageBehaviors`. This may include critical behaviors already included in the main bundle which may mean your build task takes a fraction longer than it has to. So, you could instead scope your behaviors into different folders:
-
-```
-.
-+-- /src/
-|   +-- application.js
-|   +-- behaviors.js
-|   +--
-|   +-- /behaviors-critical/
-|       +-- accordion.js
-|   +-- /behaviors-dynamic/
-|       +-- readMore.js
-```
-
-Then point `'process.env.BEHAVIORS_PATH'` to `JSON.stringify('/src/behaviors-dynamic/')` and make sure your references in `behaviors.js` point to `/behaviors-critical/`.
-
-##### Component folders
-
-What if all your behavior JS files aren't located in one single folder, but instead you have multiple component files and you want to use dynamic imports?
-
-Eg:
-
-```
-.
-+-- /components/
-|   +-- /accordion/
-|       +-- accordion.js
-|   +-- /readMore/
-|       +-- readMore.js
-+-- /src/
-|   +-- application.js
-|   +-- behaviors.js
-```
-
-Well, in this case, you have 2 options.
-
-* Alias behaviors
-* Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
-
-###### Alias behaviors
-
-The simplist method is to use the Webpack config above and make behavior alises:
-
-```
-.
-+-- /components/
-|   +-- /accordion/
-|       +-- accordion.js
-|   +-- /readMore/
-|       +-- readMore.js
-|
-+-- /src/
-|   +-- application.js
-|   +-- behaviors.js
-|   +--
-|   +-- /behaviors/
-|       +-- accordion.js
-|       +-- readMore.js
-```
-
-Where `/src/behaviors/accordion.js` contains:
-
-```JavaScript
-import accordion from '../../components/accordion/accordion';
-
-export default accordion;
-```
-
-And now Webpack will create chunks of all the behaviors as though all your behavior src files lived in the same folder, you can split between critical and dynamic as needed.
-
-###### Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
-
-Since `v0.1.8` you can also specify `process.env.BEHAVIORS_COMPONENT_PATHS` within your Webpack config.
-
-Your file structure:
-
-```
-.
-+-- /components/
-|   +-- /accordion/
-|       +-- accordion.js
-|   +-- /readMore/
-|       +-- readMore.js
-+-- /src/
-|   +-- application.js
-|   +-- behaviors.js
-```
-
-Specifying `process.env.BEHAVIORS_COMPONENT_PATHS`:
-
-```JavaScript
-const path = require('path');
-const webpack = require('webpack');
-const WatchExternalFilesPlugin = require('webpack-watch-files-plugin').default;
-
-module.exports = {
-  entry: {
-    application: './src/application.js',
-  },
-  output: {
-    filename: '[name].js',
-    path: path.resolve(__dirname, 'public'),
-    clean: true,
-    publicPath: process.env.ASSET_PATH || '/'
-  },
-  plugins: [
-    new WatchExternalFilesPlugin({
-      files: ['./components/**/*.js']
-    }),
-    new webpack.DefinePlugin({
-      'process.env.BEHAVIORS_EXTENSION': JSON.stringify('js')
-      'process.env.BEHAVIORS_PATH': JSON.stringify('/components/'),
-      'process.env.BEHAVIORS_COMPONENT_PATHS': {
-        'accordion': JSON.stringify('accordion/'),
-        'readMore': JSON.stringify('readMore/')
-      },
-    }),
-  ]
-};
-```
-
-And now Webpack will create chunks of all the JavaScript files it finds in `/components/` ready for importing when required by `manageBehaviors`; with the caveat being that this may include making chunks for JavaScript files you don't want chunks generating for and so your build task may take a fraction longer than necessary but now we don't have the same option splitting critical from dynamic behaviors.
+Also, `window.A17.currentMediaQuery` will always be kept up-to-date with the current media query.
 
