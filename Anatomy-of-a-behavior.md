@@ -188,7 +188,7 @@ Why would you want to do this?
 **Behavior collections append some extra methods to the returned items to add and remove event listeners with an internal `AbortController` signal.**
 
 #### Behavior collection methods
-**From `v0.3.0+`**
+**From `v0.3.0+`, auto applied to `this.$node` in `v0.5.1`**
 
 A common thing we see in behaviors is lots of `this.$foo.removeEventListener('bar', this.baz);` in a behavior destroy() method.
 Which is the intended use case, but, its easy to forget one and they're a pain to maintain - its a chore.
@@ -365,6 +365,8 @@ The automatic clearing uses [AbortController](https://developer.mozilla.org/en-U
 If you need additional browser support then you'll need a tiny [polyfill](https://github.com/nuxodin/lazyfill/blob/main/monkeyPatches/addEventListenerSignal.js) to match support as shown on [caniuse](https://caniuse.com/?search=abortcontroller).
 
 Or, if you don't want to rely on the `AbortController`, remember to `off()` all your listeners in the `destroy()` lifecycle method.
+
+**Note:** in version `v0.5.1` `this.$node` is automatically returned as a behavior collection, between `v0.3.0` and `v0.5.1` you would need to `this.$node = this.getChild(this.$node)` to use `on` and `off` with `this.$node`.
 
 ## Sub Behaviors
 

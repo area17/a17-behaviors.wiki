@@ -56,6 +56,38 @@ export default mReadMore;
 
 Naming nodes with a `$`, eg. `this.$btn` is just an A17 convention to mark a node from a variable.
 
+Using [Behavior collection methods](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#behavior-collection-methods) (from `v0.3.0+`) - even simpler:
+
+```JavaScript
+import { createBehavior } from '@area17/a17-behaviors';
+
+const mReadMore = createBehavior('mReadMore',
+    {
+        toggleVisibility(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.visible = !this.visible;
+            this.$btn.setAttribute('aria-hidden', this.visible);
+            this.$node.classList.toggle('s--expanded', this.visible);
+        }
+    },
+    {
+        init() {
+            this.visible = false;
+            this.$btn = this.getChild('btn');
+
+            this.$btn.on('click', this.toggleVisibility); // using `on` behavior collection method
+        },
+        destroy() {
+            // no 'removeEventListener' required, auto handled
+        }
+    }
+);
+
+export default mReadMore;
+```
+
 
 ## Multiple instances of a behavior, multiple behaviors on a single DOM node, send messages between nodes
 
@@ -160,3 +192,5 @@ Here, the first `oModalToggle` sends a custom event to request the toggling of t
 The second `oModalToggle` is only enabled on medium and below breakpoints, `md-` and passes through a different set of options to request the toggle of the `product-sizes` modal.
 
 To send messages and information between behaviors, use custom events with data attached. If you need a data store, you could use [A17 Helpers `store.js`](https://code.area17.com/a17/a17-helpers/-/blob/master/src/utility/store.js).
+
+Using [Behavior collection methods](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#behavior-collection-methods) you could replace the `this.$node.addEventListener` with `this.$node.on` and remove the `this.$node.removeEventListener` and have the listeners automatically removed.
