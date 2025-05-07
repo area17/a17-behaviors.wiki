@@ -1,9 +1,19 @@
 # Setup
 
-* Required CSS
-* Importing multiple behaviors
-* Vite setup
-* Webpack setup
+- [Required CSS](#Required-CSS)
+- [Importing multiple behaviors](#Importing-multple-behaviors)
+- [manageBehavior options](#manageBehaviors-Options)
+  - [With critical behaviors](#with-critical-behaviors)
+  - [Without exposing a global `behaviors` object](#without-exposing-a-global-behaviors-object)
+  - [Critical behaviors](#no-critical-behaviors)
+  - [Data attribute options](#data-attribute-options)
+  - [Intersection options](#intersection-Options)
+- [manageBehavior events](#manageBehaviors-Events)
+- [manageBehavior methods](#manageBehaviors-Methods)
+  - [add](#add)
+- [Behavior debugging](#Behavior-debugging)
+
+⭐️ For information on building your JavaScript in Vite and Webpack, see **[Building JS files with A17 Behaviors](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors)**
 
 ## 🧪 Required CSS
 
