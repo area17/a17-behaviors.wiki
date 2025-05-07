@@ -1,5 +1,3 @@
-# Setup
-
 - [Required CSS](#Required-CSS)
 - [Importing multiple behaviors](#Importing-multple-behaviors)
 - [manageBehavior options](#manageBehaviors-Options)
@@ -353,3 +351,11 @@ Which will allow you some debugging options for your behaviors.
 * `window.A17.behaviors.setProp('myBehavior', node, 'foo', 'bar')` - sets the value of `this.foo` to `bar` in the `myBehavior` behavior running on DOM node `node`
 * `window.A17.behaviors.callMethod('myBehavior', node, 'alert')('param')` - calls the method `alert` in the `myBehavior` behavior running on DOM node `node`, with optional parameters
 
+---
+
+## ✅ Next Steps
+
+Now that you're set up, check out:
+
+* [Building JS files with A17 Behaviors](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors) - to learn how to build a project with A17 Behaviors
+* [Anatomy of a behavior](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior) - to learn how behaviors are structured

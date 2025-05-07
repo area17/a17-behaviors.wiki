@@ -1,5 +1,3 @@
-# Core Concepts
-
 [AREA 17](http://www.area17.com/) has been using `data-behavior` bindings to link JavaScript functions to DOM nodes since 2012. This approach was originally inspired by [ElementalJS](https://github.com/elementaljs/elementaljs), introduced to us by [Adam Berlin](https://github.com/berlin-ab) and [John Barker](https://github.com/j16r).
 
 ## Goals of Behaviors

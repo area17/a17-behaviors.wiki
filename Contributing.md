@@ -1,5 +1,3 @@
-# Contributing
-
 ## 🧭 Where to Start
 
 - **Found a bug?** Open an [Github Issue](https://github.com/area17/a17-behaviors/issues) with clear steps to reproduce and any relevant context.

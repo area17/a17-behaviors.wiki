@@ -1,5 +1,3 @@
-# Building JS files with A17 Behaviors
-
 ## Key difference between `dev` and `prod`
 
 Is sending `process.env.MODE = 'development'` instead of `process.env.MODE = 'production'`. This allows for additional debugging options when running behaviors in the browser. If you don't require them, then you don't need to send any `process.env.MODE`.

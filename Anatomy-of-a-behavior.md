@@ -52,26 +52,16 @@ export default MyBehavior;
 
 All lifecycle methods are optional, although if you fail to specify an `init` the behavior won't be initialised.
 
-* `init`
-* `enabled`
-* `resized`
-* `mediaQueryUpdated`
-* `disabled`
-* `intersectionIn`
-* `intersectionOut`
-* `destroy`
+* `init` - run when the DOM node is found in the DOM (delayed in case of [lazy behavior](#lazy-behaviors)
+* `enabled` - run when scoped media query passes, see [Media query scoping](#Media-query-scoping)
+* `disabled` - run when scoped media query fails, see [Media query scoping](#Media-query-scoping)
+* `resized` - linked to debounced window resize event, see [manageBehavior events]](#manageBehaviors-Events)
+* `mediaQueryUpdated` - linked to debounced window resize event, see [manageBehavior events]](#manageBehaviors-Events)
+* `intersectionIn` - runs when element approaches/enters the viewport, see [Intersection options](#Intersection-options)
+* `intersectionOut` - runs when an element leave the viewport, see [Intersection options](#Intersection-options)
+* `destroy` - runs when the DOM node is removed from the DOM (the Behavior itself will be cleaned from memory also)
 
-`manageBehaviors` will run the lifecycle method `init` when the node is in the DOM.
-
-If there is a media query for running specified and the current media query qualifies the function to run, or if there is no media query for running set - then after `init` the `enabled` function runs. `enabled` is optional, if you don't need media query switching then you don't need to include this method.
-
-There are optional helper methods, `resized` and `mediaQueryUpdated` which give you quick hooks to these global events. If you don't need them, don't include them.
-
-`disabled` is the antithesis of `enabled`. If you set the media option then `enabled` runs if the current media query passes and `disabled` runs when it doesn't.
-
-And `destroy` is the antithesis of `init` - this runs when the node is removed from the DOM. Any behavior will be automatically wiped on `destroy`.
-
-`intersectionIn` and `intersectionOut` run when the element comes in and out of the viewport, with a background `IntersectionObserver`. Access to the `IntersectionObserver` options is via a named option:
+### Intersection options
 
 ```JavaScript
 import { createBehavior } from '@area17/a17-behaviors';
@@ -97,7 +87,7 @@ const MyBehavior = createBehavior(
 Take the following example:
 
 ```HTML
-<div class="mybehavior" data-mybehavior-limit="1312">
+<div data-behavior="MyBehavior" data-mybehavior-limit="1312">
   <button data-mybehavior-btn>Click me</button>
   <ul>
     <li data-mybehavior-item>foo</li>
@@ -183,12 +173,11 @@ this.$window = this.getChild(window) // makes a collection based on `window`
 this.$documentElement = this.getChild(document.documentElement) // makes a collection based on `document.documentElement`
 ````
 
-Why would you want to do this?
-
-**Behavior collections append some extra methods to the returned items to add and remove event listeners with an internal `AbortController` signal.**
 
 #### Behavior collection methods
 **From `v0.3.0+`, auto applied to `this.$node` in `v0.5.1`**
+
+Behavior collections append some extra methods to the returned items to add and remove event listeners with an internal `AbortController` signal.
 
 A common thing we see in behaviors is lots of `this.$foo.removeEventListener('bar', this.baz);` in a behavior destroy() method.
 Which is the intended use case, but, its easy to forget one and they're a pain to maintain - its a chore.
@@ -258,7 +247,7 @@ Listeners won't be added twice:
 
 ```JavaScript
 this.$btns.on('click', this.handleClick);
-this.$btns.on('click', this.handleClick); // won't add the handler twice
+this.$btns.on('click', this.handleClick); // no action, won't add the handler twice
 ```
 
 Take this example behavior:
@@ -370,6 +359,8 @@ Or, if you don't want to rely on the `AbortController`, remember to `off()` all 
 
 ## Sub Behaviors
 
+A behavior can also launch a sub behavior if required - this means one behavior can run another. Adding a sub behavior tells the main `manageBehaviors` instance to initialise the behavior and it is then tracked as any other, which means any behavior named options and behavior named children in and on the parent node, will be accessible to the sub behaviors.
+
 ```HTML
 <div class="MyBehavior" data-mybehavior-limit="1312" data-sub1-foo="bar">
   <button data-mybehavior-btn>Click me</button>
@@ -414,8 +405,6 @@ const MyBehavior = createBehavior(
 export default MyBehavior;
 ```
 
-A behavior can also launch a sub behavior if required. Adding a sub behavior tells the main `manageBehaviors` instance to initialise the behavior and it is then tracked as any other, which means any behavior named options and behavior named children in and on the parent node, will be accessible to the sub behaviors.
-
 `this.addSubBehavior(sub1);` - runs the imported `sub1` behavior `init` method. It will be able to see the `foo` option set on the parent node, and find the `<ul data-sub1-list>` with `this.getChild('list')`.
 
 `this.addSubBehavior('sub2');` - if a behavior with name `sub2` is already imported into the application, either by another behavior, another JS file or in the application.js then it will have its `init` method run. If not, then a dynamic `import` will attempt to load and `init` the behavior.
@@ -441,6 +430,20 @@ With `options`:
   ...
 </div>
 ```
+
+## Lazy behavior media query scoping
+
+For lazy behaviors that you only want to initialise at certain breakpoints, you can optionally select at which breakpoint to initialise the behavior:
+
+```HTML
+<div data-behavior-lazy="myBehavior" data-mybehavior-lazymedia="lg+">
+  ...
+</div>
+```
+
+The `myBehavior` behavior will now only run `init` (or `import` and `init`) *if* the current media query is `lg+` and the element gets close to being in the viewport.
+
+**Note:** If there is a resize event to a smaller media query, the behavior **is not** destroyed, it will remain running and so you may want to handle this situation with a media query scope [Media query scoping](#Media-query-scoping).
 
 ## Media query scoping
 
@@ -481,13 +484,4 @@ export default MyBehavior;
 
 In this example, initially `this.foo` will be `-`. If the media query is smaller than `lg` then `this.foo` will be `small` and when the media query is large and above, then `this.foo` will be `large`. If the window is resized, these values will automatically update.
 
-## Lazy behavior media query scoping
-
-```HTML
-<div data-behavior-lazy="myBehavior" data-mybehavior-lazymedia="lg+" data-mybehavior-media="lg+">
-  ...
-</div>
-```
-
-The `myBehavior` behavior will now only run `init` (or `import` and `init`) *if* the current media query is `lg+` and the element gets close to being in the viewport. If there is a resize event to a smaller media query, the behavior **is not** destroyed, it will remain running and so you will likely want to handle this situation with a media query scope (see above).
 
