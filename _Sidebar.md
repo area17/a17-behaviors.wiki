@@ -24,8 +24,11 @@
     - [Without exposing a global `behaviors` object](https://github.com/area17/a17-behaviors/wiki/Setup#without-exposing-a-global-behaviors-object)
     - [Critical behaviors](https://github.com/area17/a17-behaviors/wiki/Setup#no-critical-behaviors)
     - [Data attribute options](https://github.com/area17/a17-behaviors/wiki/Setup#data-attribute-options)
-    - [Intersection options](https://github.com/area17/a17-behaviors/wiki/Setup#intersection-options)
-  - [manageBehavior events](https://github.com/area17/a17-behaviors/wiki/Setup#manageBehaviors-events)
+    - [Intersection options](https://github.com/area17/a17-behaviors/wiki/Setup#intersection-Options)
+  - [manageBehavior events](https://github.com/area17/a17-behaviors/wiki/Setup#manageBehaviors-Events)
+  - [manageBehavior methods](https://github.com/area17/a17-behaviors/wiki/Setup#manageBehaviors-Methods)
+    - [add](https://github.com/area17/a17-behaviors/wiki/Setup#add)
+  - [Behavior debugging](https://github.com/area17/a17-behaviors/wiki/Setup#Behavior-debugging)
 - **[Building JS files with A17 Behaviors](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors)**
   - [Key difference between `dev` and `prod`](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Key-difference-between-dev-and-prod)
   - [Vite setup](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Vite-setup)
@@ -39,12 +42,10 @@
   - [Behavior collections](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#behavior-collections)
     - [Behavior collection methods](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#behavior-collection-methods)
   - [Sub behaviors](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#sub-behaviors)
+  - [Lazy behaviors](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#lazy-behaviors)
+  - [Media query scoping](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#Media-query-scoping)
+  - [Lazy behavior media query scoping](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#Lazy-behavior-media-query-scoping)
 - **[Extending a behavior](https://github.com/area17/a17-behaviors/wiki/Extending-a-behavior)**
-- **[Lazy behaviors](https://github.com/area17/a17-behaviors/wiki/Lazy-behaviors)**
-- **[Media query scoping](https://github.com/area17/a17-behaviors/wiki/Media-query-scoping)**
-- **[Lazy behaviors media query scoping](https://github.com/area17/a17-behaviors/wiki/Lazy-behavior-media-query-scoping)**
-- **[Adding more behaviors](https://github.com/area17/a17-behaviors/wiki/Adding-more-behaviors)**
-- **[Behavior-debugging](https://github.com/area17/a17-behaviors/wiki/Behavior-debugging)**
 - **[More examples](https://github.com/area17/a17-behaviors/wiki/More-examples)**
 - **[Contributing](https://github.com/area17/a17-behaviors/wiki/Contributing)**
   - [Guidelines for contributing to the project](https://github.com/area17/a17-behaviors/wiki/Contributing#Where-to-Start)

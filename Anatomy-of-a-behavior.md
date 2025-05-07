@@ -419,3 +419,73 @@ A behavior can also launch a sub behavior if required. Adding a sub behavior tel
 `this.addSubBehavior('sub2');` - if a behavior with name `sub2` is already imported into the application, either by another behavior, another JS file or in the application.js then it will have its `init` method run. If not, then a dynamic `import` will attempt to load and `init` the behavior.
 
 `this.addSubBehavior(sub3);` - runs the imported `sub3` behavior `init` method, this time passes in which node to attach the behavior to (default is same as parent) and also passes through some options.
+
+## Lazy Behaviors
+
+Behavior is only run if element comes close to being in view. If the behavior module is not already loaded, then then an attempt to `import` the module will be made and then the behavior will be initialised.
+
+⭐️ See [types of behaviors](https://github.com/area17/a17-behaviors/wiki/Core-Concepts#types-of-behaviors) for a run down on the differences between critical, dynamically imported, lazy and non-lazy behaviors.
+
+```HTML
+<div data-behavior-lazy="MyBehavior">
+  ...
+</div>
+```
+
+With `options`:
+
+```HTML
+<div data-behavior-lazy="MyBehavior" data-mybehavior-foo="bar">
+  ...
+</div>
+```
+
+## Media query scoping
+
+To alter a behavior at a breakpoint, in this example large and larger breakpoints, `lg+` you can scope a behavior to a media query:
+
+```HTML
+<div class="MyBehavior" data-mybehavior-media="lg+">
+  ...
+</div>
+```
+
+```JavaScript
+import { createBehavior } from '@area17/a17-behaviors';
+
+const MyBehavior = createBehavior(
+  'MyBehavior',
+  {
+    // behavior methods
+  },
+  {
+    init() {
+      this.foo = '-';
+    },
+    enabled() {
+      this.foo = 'large';
+    },
+    disabled() {
+      this.foo = 'small';
+    },
+    destroy() {
+      // this.foo is destroyed automatically
+    },
+  }
+);
+
+export default MyBehavior;
+```
+
+In this example, initially `this.foo` will be `-`. If the media query is smaller than `lg` then `this.foo` will be `small` and when the media query is large and above, then `this.foo` will be `large`. If the window is resized, these values will automatically update.
+
+## Lazy behavior media query scoping
+
+```HTML
+<div data-behavior-lazy="myBehavior" data-mybehavior-lazymedia="lg+" data-mybehavior-media="lg+">
+  ...
+</div>
+```
+
+The `myBehavior` behavior will now only run `init` (or `import` and `init`) *if* the current media query is `lg+` and the element gets close to being in the viewport. If there is a resize event to a smaller media query, the behavior **is not** destroyed, it will remain running and so you will likely want to handle this situation with a media query scope (see above).
+

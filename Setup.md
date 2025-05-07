@@ -183,3 +183,160 @@ For lazy loaded behaviors, `manageBehaviors` uses an [`IntersectionObserver`](ht
 
 Also, `window.A17.currentMediaQuery` will always be kept up-to-date with the current media query.
 
+## `manageBehaviors` Methods
+
+### add
+
+If you've exposed `manageBehaviors` in your application JavaScript set up:
+
+```JavaScript
+import { manageBehaviors } from '@area17/a17-behaviors';
+import * as Behaviors from './behaviors';
+
+window.A17 = window.A17 || {};
+window.A17.breakpoints = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'];
+
+document.addEventListener('DOMContentLoaded', () => {
+    window.A17.behaviors = manageBehaviors;
+    window.A17.behaviors.init(Behaviors);
+});
+```
+
+#### Adding single behaviors via script tags
+
+```JavaScript
+import { createBehavior } from '@area17/a17-behaviors';
+
+if (window.A17 && window.A17.behaviors && typeof window.A17.behaviors.add === 'function') {
+    window.A17.behaviors.add(createBehavior('singularAdded',
+        {
+          setBar(val) {
+            this.bar = val;
+          },
+          alert() {
+            window.alert('foo');
+          }
+        },
+        {
+          init() {
+            this.foo = 'bar';
+            this.setBar('baz');
+          },
+          destroy() {
+          }
+        }
+    ));
+}
+```
+
+And then, include via HTML:
+
+```HTML
+<script src="/newBehavior.js" async="true"></script>
+```
+
+Or, dynamically via JavaScript:
+
+```JavaScript
+let behaviorScript = document.createElement('script');
+behaviorScript.async = true;
+behaviorScript.src = '/newBehavior.js';
+document.body.appendChild(behaviorScript);
+```
+
+#### Adding multiple behaviors via script tags
+
+```JavaScript
+export { default as newBehavior } from './behaviors/newBehavior';
+export { default as anotherNewBehavior } from './behaviors/anotherNewBehavior';
+
+if (window.A17 && window.A17.behaviors && typeof window.A17.behaviors.add === 'function') {
+  window.A17.behaviors.add(newBehavior);
+  window.A17.behaviors.add(anotherNewBehavior);
+}
+```
+
+And then, include via HTML:
+
+```HTML
+<script src="/newBehaviors.js" async="true"></script>
+```
+
+Or, dynamically via JavaScript:
+
+```JavaScript
+let behaviorsScript = document.createElement('script');
+behaviorsScript.async = true;
+behaviorsScript.src = '/newBehaviors.js';
+document.body.appendChild(behaviorsScript);
+```
+
+#### Adding behaviors inline via script tags
+
+```HTML
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.A17 && window.A17.behaviors && typeof window.A17.behaviors.add === 'function') {
+    window.A17.behaviors.add(
+      'inline',
+      {
+        setBar(val) {
+          this.bar = val;
+        },
+        alert() {
+          window.alert('foo');
+        }
+      },
+      {
+        init() {
+          this.foo = 'bar';
+          this.setBar('baz');
+        },
+        destroy() {
+        }
+      }
+    );
+  }
+});
+</script>
+```
+
+## Behavior debugging
+
+**`dev` mode only**
+
+⭐️ See [Key difference between `dev` and `prod`](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Key-difference-between-dev-and-prod) for a run down on the differences between `dev` and `prod` modes.
+
+If you've exposed `manageBehaviors` in your application JavaScript set up:
+
+```JavaScript
+import { manageBehaviors } from '@area17/a17-behaviors';
+import * as Behaviors from './behaviors';
+
+window.A17 = window.A17 || {};
+
+document.addEventListener('DOMContentLoaded', () => {
+    window.A17.behaviors = manageBehaviors;
+    window.A17.behaviors.init(Behaviors, {
+        breakpoints: ['sm', 'md', 'lg', 'xl']
+    });
+});
+```
+
+Then, in "development" mode, in your browser console you'll be able to see
+
+```JavaScript
+window.A17.behaviors
+// active: Map(7), add: ƒ addBehaviors(behaviors), callMethod: ƒ behaviorProp(bName, bNode, prop, value), getBehaviors: ƒ nodeBehaviors(bNode), getProp: ƒ behaviorProp(bName, bNode, prop, value), getProps: ƒ behaviorProperties(bName, bNode), init: ƒ init(loadedBehaviorsModule, opts), loaded: {…}, initBehavior: ƒ initBehavior(bName, bNode, config = {}), setProp: ƒ behaviorProp(bName, bNode, prop, value)
+```
+
+Which will allow you some debugging options for your behaviors.
+
+* `window.A17.behaviors.loaded` - A list of all loaded behavior modules in memory (not necessarily all active).
+* `window.A17.behaviors.active` - Is a map of DOM nodes and the behaviors attached to them. Drilling down into them you can see the options, properties and methods of those behaviors.
+* `window.A17.behaviors.getBehaviors(node)` - returns the behaviors currently active on DOM node `node` and their properties
+* `window.A17.behaviors.getProps('myBehavior', node)` - returns the properties from the `myBehavior` behavior running on DOM node `node`
+* `window.A17.behaviors.getProp('myBehavior', node, 'foo')` - returns the value of `this.foo` from the `myBehavior` behavior running on DOM node `node`
+* `window.A17.behaviors.setProp('myBehavior', node, 'foo', 'bar')` - sets the value of `this.foo` to `bar` in the `myBehavior` behavior running on DOM node `node`
+* `window.A17.behaviors.callMethod('myBehavior', node, 'alert')('param')` - calls the method `alert` in the `myBehavior` behavior running on DOM node `node`, with optional parameters
+
