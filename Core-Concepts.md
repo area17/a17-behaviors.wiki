@@ -38,20 +38,6 @@ These allow behaviors to be initialized and destroyed at the right time without 
 
 ---
 
-## Key Features
-
-### Behavior Collection Methods *(`v0.3.0+`)*
-
-You can now easily add or remove auto-cleaning event listeners to a collection of DOM nodes.
-See: [Anatomy of a Behavior – Collection Methods](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#behavior-collection-methods)
-
-### Extending Behaviors *(`v0.4.0+`)*
-
-Behaviors can be extended with additional methods or properties by importing one into another.
-See: [Extending a Behavior](https://github.com/area17/a17-behaviors/wiki/Extending-a-behavior)
-
----
-
 ## Types of Behaviors
 
 ### 🔹 Critical Behaviors

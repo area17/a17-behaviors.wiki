@@ -188,7 +188,7 @@ Why would you want to do this?
 **Behavior collections append some extra methods to the returned items to add and remove event listeners with an internal `AbortController` signal.**
 
 #### Behavior collection methods
-**0.3.0+**
+**From `v0.3.0+`**
 
 A common thing we see in behaviors is lots of `this.$foo.removeEventListener('bar', this.baz);` in a behavior destroy() method.
 Which is the intended use case, but, its easy to forget one and they're a pain to maintain - its a chore.

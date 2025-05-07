@@ -1,4 +1,4 @@
-**0.3.0+**
+**From `v0.4.0+`**
 
 Extending a behavior could be useful if you have a family of behaviors that are related or share methods but have some minor differences between them.
 
