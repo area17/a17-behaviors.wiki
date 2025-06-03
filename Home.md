@@ -26,7 +26,7 @@ It helps keep your JavaScript modular, discoverable, and maintainable by clearly
 - 🧠 [Core Concepts](https://github.com/area17/a17-behaviors/wiki/Core-Concepts) — Learn how behaviors are created, managed, and extended
 - ⚙️ [Setup](https://github.com/area17/a17-behaviors/wiki/Setup) — required CSS, importing multiple behaviors, lazy initializing, dynamic imports, and bundler integration
 - 🛠️ [Building JS files with A17 Behaviors](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors)
-  - [Webpack](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Webpack-setup
+  - [Webpack](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Webpack-setup)
     - [Dynamic behaviors with Vite](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Dynamicbehaviors-with-Vite)
   - [Vite](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Vite-setup)
     - [Dynamic behaviors with Webpack](https://github.com/area17/a17-behaviors/wiki/Building-JS-files-with-A17-Behaviors#Dynamic-behaviors-with-Webpack)
