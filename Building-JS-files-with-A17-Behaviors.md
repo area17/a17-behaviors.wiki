@@ -129,7 +129,7 @@ Well, in this case, you have 2 options.
 * Alias behaviors
 * Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
 
-### Alias behaviors
+### Component folders option 1: Alias behaviors
 
 The simplist method is to use the Vite config above and make behavior aliases:
 
@@ -160,7 +160,7 @@ export default accordion;
 
 And now Vite will create chunks of all the behaviors as though all your behavior src files lived in the same folder, you can split between critical and dynamic as needed.
 
-### Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
+### Component folders option 2: Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
 
 With the following file structure:
 
@@ -176,7 +176,7 @@ With the following file structure:
 |   +-- behaviors.js
 ```
 
-### Step 1 - Add `@` alias inside `vite.config.js`
+#### Step 1 - Add `@` alias inside `vite.config.js`
 
 ```JavaScript
 resolve: {
@@ -188,7 +188,7 @@ resolve: {
 
 This gives Vite somewhere to base its import glob from.
 
-### Step 2 - Install [vite-plugin-environment](https://github.com/ElMassimo/vite-plugin-environment)
+#### Step 2 - Install [vite-plugin-environment](https://github.com/ElMassimo/vite-plugin-environment)
 
 ```shell
 $ npm install vite-plugin-environment
@@ -196,7 +196,7 @@ $ npm install vite-plugin-environment
 
 This makes it easier for us to specify `process.env` variables during the Vite build.
 
-### Step 3 - Set some `env` vars in `vite.config.js`
+#### Step 3 - Set some `env` vars in `vite.config.js`
 
 Add `process.env` variables to tell A17 Behaviors and Vite where to find dynamically loaded behaviors:
 
@@ -247,7 +247,7 @@ export default ({ mode }) => defineConfig({
 });
 ```
 
-### Step 4 - Add a Vite import glob to the FE application JS
+#### Step 4 - Add a Vite import glob to the FE application JS
 
 Finally we need to tell Vite to go explore your JS directory to create chunks of all the dynamic behaviors to import when required and also to help Vite build a manifest of what files to import. We do this by passing a `dynamicBehaviors` option to `manageBehaviors`.
 
@@ -487,7 +487,7 @@ Well, in this case, you have 2 options.
 * Alias behaviors
 * Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
 
-### Alias behaviors
+### Component folders option 1: Alias behaviors
 
 The simplist method is to use the Webpack config above and make behavior alises:
 
@@ -518,7 +518,7 @@ export default accordion;
 
 And now Webpack will create chunks of all the behaviors as though all your behavior src files lived in the same folder, you can split between critical and dynamic as needed.
 
-### Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
+### Component folders option 2: Specify `process.env.BEHAVIORS_COMPONENT_PATHS`
 
 Since `v0.1.8` you can also specify `process.env.BEHAVIORS_COMPONENT_PATHS` within your Webpack config.
 
