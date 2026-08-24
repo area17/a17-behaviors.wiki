@@ -1,91 +1,154 @@
-[AREA 17](http://www.area17.com/) has been using `data-behavior` bindings to link JavaScript functions to DOM nodes since 2012. This approach was originally inspired by [ElementalJS](https://github.com/elementaljs/elementaljs), introduced to us by [Adam Berlin](https://github.com/berlin-ab) and [John Barker](https://github.com/j16r).
+## Purpose
 
-## Goals of Behaviors
+This page explains the ideas behind the library.
 
-- Clearly and easily link JavaScript functions to DOM nodes
-- Support code splitting for performance
-- Maintain a low learning curve
-- Provide a clear structure for DOM interactions
-- Work seamlessly with modular design systems
-- Avoid repetitive `if (targetNode) doThing()` checks
-- Make development more maintainable and consistent
+Use it if you want the mental model, the history, and the main categories of behavior the library supports.
 
-This wiki covers behavior options, lazy behaviors, dynamic imports, setup, and debugging.
+If you want to get started quickly, use [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started) instead.
 
----
+## Background
 
-## Library Overview
+[AREA 17](http://www.area17.com/) has been using `data-behavior` bindings to connect JavaScript to DOM nodes since 2012.
 
-The library includes three core functions:
+This approach was influenced by [ElementalJS](https://github.com/elementaljs/elementaljs), which was introduced to us by [Adam Berlin](https://github.com/berlin-ab) and [John Barker](https://github.com/j16r).
 
-- `manageBehaviors` – Watches the DOM and triggers lifecycle methods as elements are added, removed, or enter/exit the viewport.
-- `createBehavior` – Converts a structured object into a behavior with scoped methods and lifecycle hooks.
-- `extendBehavior` – Allows you to modify or extend an existing behavior.
 
----
+## Goals
 
-## How It Works
+The main goals are:
 
-`manageBehaviors` uses:
+- make it obvious which JavaScript belongs to which DOM node
+- keep behavior code modular
+- support code splitting and lazy loading
+- avoid repetitive setup checks around DOM availability
+- keep responsive behavior logic close to the behavior itself
+- make dynamic DOM updates easier to handle
 
-- `MutationObserver` – Tracks DOM changes (add/remove)
-- `IntersectionObserver` – Detects when elements enter/exit the viewport
-- Debounced `resize` listener – Reacts to layout changes and breakpoint shifts
+## Core pieces
 
-These allow behaviors to be initialized and destroyed at the right time without manual checks.
+The library has three main parts:
 
----
+- `manageBehaviors`
+- `createBehavior`
+- `extendBehavior`
 
-## Types of Behaviors
+### `manageBehaviors`
 
-### 🔹 Critical Behaviors
+The runtime.
 
-Imported into your main JavaScript bundle and available immediately. These increase your initial bundle size.
+It scans the DOM, initializes matching behaviors, destroys them when nodes are removed, and handles lazy behavior setup.
 
-### 🔹 Dynamically Imported Behaviors
+### `createBehavior`
 
-These behaviors are not bundled in your main JavaScript file. Instead, they are loaded on demand using dynamic `import()` syntax, supported by Webpack and Vite.
+The authoring helper.
 
-This allows you to:
+It gives you a consistent structure for behavior methods, lifecycle hooks, scoped child lookups, and behavior options.
 
-- Reduce initial bundle size for faster page loads
-- Load behavior code only when a specific DOM node is detected
-- Avoid downloading JavaScript for features the user may never see
+### `extendBehavior`
 
-Once a dynamic behavior is loaded, it is cached by the browser and won’t be re-downloaded if used again during the same session or in future page views (depending on caching strategy).
+The extension helper.
 
-This pattern is ideal for behaviors used infrequently, or on lower-priority content that doesn’t need to be immediately interactive.
+It lets you create a variation of an existing behavior without rewriting the whole thing.
 
-#### Critical vs. Dynamic Behavior Comparison
+## The mental model
+
+The simplest mental model is:
+
+1. declare behaviors in markup
+2. register behavior modules in JavaScript
+3. let the runtime connect the two
+
+That stays true whether the behavior is loaded immediately, loaded lazily, or added after the initial page load.
+
+## How the runtime works
+
+`manageBehaviors` relies on a few browser APIs and global events:
+
+- `MutationObserver` to watch for DOM nodes being added or removed
+- `IntersectionObserver` to support lazy behavior initialization
+- a debounced resize flow to support responsive behavior logic
+
+This is what lets the library respond to real DOM changes instead of forcing you to wire everything manually.
+
+## Types of behavior
+
+There are two useful ways to think about behavior types:
+
+- how the code is loaded
+- when the behavior initializes
+
+### How the code is loaded
 
 | Type                           | In Bundle? | Notes                                                                                  |
 |--------------------------------|------------|----------------------------------------------------------------------------------------|
 | Critical Behaviors             | ✅         | Behaviors passed into `manageBehaviors.init(Behaviors)` as `Behaviors`                 |
 | Dynamically Imported Behaviors | ❌         | Dynamically imported when associated DOM node is present in DOM (and behavior required)|
 
-### 🔹 Non-Lazy Behaviors
+#### Critical behaviors
 
-Initialized immediately when detected in the DOM using `data-behavior`. If the behavior isn’t already loaded, it is dynamically imported before initialization.
+These are imported into your main application bundle and registered up front.
 
-### 🔹 Lazy Behaviors
+They are available immediately, but they add to the initial JavaScript payload.
 
-Triggered only when approaching the viewport. Use `data-behavior-lazy`. Behaviors can optionally be tied to breakpoints.
+#### Dynamically imported behaviors
 
-If the behavior is preloaded in your bundle, initialization is instant. If not, it’s imported on demand (combining both dynamically imported and lazy behavior strategies).
+These are loaded only when the runtime finds matching markup and needs the behavior.
 
-#### Non-Lazy Behavior vs. Lazy Behavior Comparison
+This helps:
+
+- reduce the size of the initial bundle
+- avoid loading code for interactions the user may never reach
+- combine well with lazy behavior patterns
+
+This needs build-tool support. For configuration details, see [Vite and Webpack Setup](https://github.com/area17/a17-behaviors/wiki/Vite-and-Webpack-Setup).
+
+### When the behavior initializes
 
 | Type      | Attribute            | When it runs                                                            |
 |-----------|----------------------|-------------------------------------------------------------------------|
 | Non-Lazy  | `data-behavior`      | On `DOMContentLoaded` or on DOM node insertion                          |
 | Lazy.     | `data-behavior-lazy` | When DOM node approaches viewport/is visible in viewport (intersecting) |
 
----
+#### Non-lazy behaviors
+
+These use `data-behavior` and initialize as soon as the runtime finds them.
+
+That usually means:
+
+- on the first page scan
+- or when matching DOM is inserted later
+
+#### Lazy behaviors
+
+These use `data-behavior-lazy` and initialize when the node approaches the viewport.
+
+They can also be scoped by breakpoint.
+
+## Why this pattern works well
+
+This pattern is especially useful in projects with:
+
+- server-rendered HTML
+- component-based markup
+- progressive enhancement
+- DOM inserted after page load
+- a mix of critical and non-critical front-end interactions
+
+It keeps the declaration close to the markup while avoiding a large amount of manual JavaScript wiring.
 
 ## Dependencies
 
-`a17-behaviors` relies on [`@area17/a17-helpers`](https://www.npmjs.com/package/@area17/a17-helpers) for:
+`a17-behaviors` uses [`@area17/a17-helpers`](https://www.npmjs.com/package/@area17/a17-helpers) for a few pieces of shared utility logic, especially around breakpoints, resize handling, and cleanup.
 
-- [`isBreakpoint`](https://code.area17.com/a17/a17-helpers/-/blob/master/src/utility/isBreakpoint.js) – Checks current breakpoint or range (e.g., `isBreakpoint('md')`, `isBreakpoint('md+')`)
-- [`purgeProperties`](https://code.area17.com/a17/a17-helpers/-/blob/master/src/utility/purgeProperties.js) – Cleans up behavior state from removed DOM nodes
-- [`resized`](https://code.area17.com/a17/a17-helpers/-/blob/master/src/utility/resized.js) – Debounced resize handler that tracks current breakpoint
+The most relevant helpers are:
+
+- [`isBreakpoint`](https://code.area17.com/a17/a17-helpers/-/blob/master/src/utility/isBreakpoint.js)
+- [`purgeProperties`](https://code.area17.com/a17/a17-helpers/-/blob/master/src/utility/purgeProperties.js)
+- [`resized`](https://code.area17.com/a17/a17-helpers/-/blob/master/src/utility/resized.js)
+
+## Related pages
+
+- [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started)
+- [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior)
+- [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)
+- [Setup](https://github.com/area17/a17-behaviors/wiki/Setup)

@@ -1,489 +1,219 @@
-## 🧪 Example behavior
+## Purpose
 
-The basic structure of your behaviors are as follows:
+This page covers the parts of behavior authoring that go beyond the first example.
 
-```HTML
-<div data-behavior="MyBehavior">
+Use [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior) for the main authoring flow.
+
+Use this page for:
+
+- behavior collections
+- `.on()` and `.off()`
+- sub-behaviors
+- lazy behavior patterns
+- media-scoped behavior patterns
+
+## Behavior collections
+
+Inside a behavior, the two main collection helpers are:
+
+- `this.getChild(name, context)`
+- `this.getChildren(name, context)`
+
+Example markup:
+
+```html
+<div data-behavior="mGallery">
+  <button data-mgallery-prev>Previous</button>
+  <button data-mgallery-next>Next</button>
+  <li data-mgallery-item>Slide 1</li>
+  <li data-mgallery-item>Slide 2</li>
+</div>
+```
+
+Example use:
+
+```javascript
+init() {
+  this.$prev = this.getChild('prev');
+  this.$next = this.getChild('next');
+  this.$items = this.getChildren('item');
+}
+```
+
+`getChild()` returns one node.
+
+`getChildren()` returns a collection of nodes.
+
+You can also pass DOM nodes directly:
+
+```javascript
+this.$window = this.getChild(window);
+this.$documentElement = this.getChild(document.documentElement);
+this.$buttons = this.getChild(document.querySelectorAll('button'));
+```
+
+## `.on()` and `.off()`
+
+Behavior collections add two helper methods:
+
+- `.on()`
+- `.off()`
+
+These helpers make event binding easier and tie listener cleanup to the behavior lifecycle.
+
+Example:
+
+```javascript
+init() {
+  this.$items = this.getChildren('item');
+  this.$items.on('click', this.handleItemClick);
+}
+```
+
+This is usually cleaner than adding and removing listeners manually in `init()` and `destroy()`.
+
+### Why use them
+
+- listeners are tracked per behavior
+- listeners are removed when the behavior is destroyed
+- the same handler is not added twice
+- collections and single nodes share the same interface
+
+### Manual cleanup
+
+If you need to remove listeners before `destroy()`, use `.off()`:
+
+```javascript
+this.$items.off('click', this.handleItemClick);
+this.$items.off('click');
+this.$items.off();
+```
+
+### Browser support note
+
+Automatic cleanup relies on `AbortController` support for event listeners.
+
+If you need older support, use a polyfill or fall back to manual cleanup in `destroy()`.
+
+## Sub-behaviors
+
+Behaviors can start other behaviors with `addSubBehavior()`.
+
+Example:
+
+```javascript
+import { createBehavior } from '@area17/a17-behaviors';
+import gtm from './gtm';
+
+const mCard = createBehavior(
+  'mCard',
+  {},
+  {
+    init() {
+      this.addSubBehavior(gtm);
+      this.addSubBehavior('trackView');
+    },
+  }
+);
+```
+
+This is useful when:
+
+- a parent behavior owns a composed interaction
+- a child behavior should be attached deliberately, not discovered separately
+
+It is still an advanced pattern. Most behaviors should stay as a single root behavior unless composition is clearly helping.
+
+## Lazy behaviors
+
+Use `data-behavior-lazy` when a behavior should initialize only when the node approaches the viewport.
+
+```html
+<div data-behavior-lazy="mCarousel">
   ...
 </div>
 ```
 
-If the behavior module is not already loaded, then then an attempt to `import` the module will be made and then the behavior will have its `init` run.
+If the behavior is already loaded, it will initialize when the node intersects.
 
-```JavaScript
-import { createBehavior } from '@area17/a17-behaviors';
+If it is not loaded yet, the runtime will try to load it first and then initialize it.
 
-const MyBehavior = createBehavior(
-  'MyBehavior',
-  {
-    // behavior methods
-  },
-  {
-    // lifecycle methods
-    init() {
-    },
-    enabled() {
-    },
-    resized() {
-    },
-    mediaQueryUpdated() {
-    },
-    intersectionIn() {
-    },
-    intersectionOut() {
-    },
-    disabled() {
-    },
-    destroy() {
-    },
-  }
-);
+For the runtime side of lazy behavior setup, see [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors).
 
-export default MyBehavior;
+## Lazy behavior media scoping
+
+You can restrict lazy initialization to certain breakpoints:
+
+```html
+<div
+  data-behavior-lazy="mCarousel"
+  data-mcarousel-lazymedia="lg+"
+>
+  ...
+</div>
 ```
 
-## ⚙️ Parameters
+This means the behavior will only initialize when:
 
-`createBehavior` expects 3 parameters, all of them are required:
+- the node approaches the viewport
+- the current breakpoint matches `lg+`
 
-1. `string` - the name of the behavior
-2. `object` - behavior `methods`, can be empty
-3. `object` - behavior `lifecycle`, can be empty
+If the behavior initializes at a large breakpoint and the viewport later gets smaller, the behavior is not automatically destroyed just because the lazy media condition no longer matches.
 
-## 🔄 Lifecycle methods:
+If you need active enable/disable behavior across breakpoints, use regular media scoping inside the behavior as well.
 
-All lifecycle methods are optional, although if you fail to specify an `init` the behavior won't be initialised.
+## Media scoping
 
-* `init` - run when the DOM node is found in the DOM (delayed in case of [lazy behavior](#lazy-behaviors)
-* `enabled` - run when scoped media query passes, see [Media query scoping](#Media-query-scoping)
-* `disabled` - run when scoped media query fails, see [Media query scoping](#Media-query-scoping)
-* `resized` - linked to debounced window resize event, see [manageBehavior events]](#manageBehaviors-Events)
-* `mediaQueryUpdated` - linked to debounced window resize event, see [manageBehavior events]](#manageBehaviors-Events)
-* `intersectionIn` - runs when element approaches/enters the viewport, see [Intersection options](#Intersection-options)
-* `intersectionOut` - runs when an element leave the viewport, see [Intersection options](#Intersection-options)
-* `destroy` - runs when the DOM node is removed from the DOM (the Behavior itself will be cleaned from memory also)
+Use `data-[behavior]-media` when a behavior should respond to breakpoints after it has been created.
 
-### Intersection options
+```html
+<button
+  data-behavior="oModalToggle"
+  data-omodaltoggle-media="md-"
+  data-omodaltoggle-panel="product-sizes"
+>
+  Product Sizes
+</button>
+```
 
-```JavaScript
-import { createBehavior } from '@area17/a17-behaviors';
+Example:
 
-const MyBehavior = createBehavior(
-  'MyBehavior',
+```javascript
+const oModalToggle = createBehavior(
+  'oModalToggle',
   {
-    // behavior methods
-  },
-  {
-    // lifecycle methods
-    init() {
-      this.options.intersectionOptions = {
-        rootMargin: '20%',
+    toggle(event) {
+      if (!this.isActive) {
+        return;
       }
-    }
-  }
-);
-```
 
-## 📦 Methods, variables and `this`
-
-Take the following example:
-
-```HTML
-<div data-behavior="MyBehavior" data-mybehavior-limit="1312">
-  <button data-mybehavior-btn>Click me</button>
-  <ul>
-    <li data-mybehavior-item>foo</li>
-    <li data-mybehavior-item>bar</li>
-    <li data-mybehavior-item>baz</li>
-  </ul>
-</div>
-```
-
-```JavaScript
-import { createBehavior } from '@area17/a17-behaviors';
-
-const MyBehavior = createBehavior(
-  'MyBehavior',
-  {
-    handleBtnClick(e) {
-      e.preventDefault();
-      this.clicked = true;
-      alert(this.options.limit);
-      // `this.options` is automatically parsed as an object, based on what is declared in the HTML
-      // { myoption: "true" } Note: there is no type coercion, so 'true' will be a string not a boolean!
+      event.preventDefault();
     },
   },
   {
     init() {
-      // this.$node - the DOM node this behavior is attached to
-      this.clicked = false; // `this.clicked` is an internal variable, it will be available in all methods and lifecycle functions
-      this.$btn = this.getChild('btn'); // set `this.$btn` to be the first DOM node inside `this.$node` with the data attribute `[data-mybehavior-btn]`
-      // `this.$btn` is another internal variable, the use of `$` here isn't special it is just to denote a DOM node,
-      this.$btn.addEventListener('click', this.handleBtnClick); // attach the `handleBtnClick` method as a click handler for `this.$btn`
-    },
-    destroy() {
-      // remove any listeners, intervals etc.
-      this.$btn.removeEventListener('click', this.handleBtnClick); // clean up
-      // this.btn is destroyed automatically
-    },
-  }
-);
-
-export default MyBehavior;
-```
-
-Methods and variables you can use within your `lifecycle` functions and behavior `methods` are:
-
-`this` - is auto-binded to the behavior instance, so for this example `this` would be `MyBehavior`
-
-`this.$node` - the node that the data-behavior is attached to, the container node
-
-`this.options` - an object of behavior options read from the container node. With the example above it would be `{ limit: "1312" }`. Note there is no type coercion, everything is passed as a string and so you may need to convert numbers, boolean and JSON to your desired format. Options are scoped to the behavior name, so in this example `data-mybehavior-limit="1312"`
-
-`this.isBreakpoint(breakpoint)` - where `breakpoint` is a breakpoint, eg. `xlarge` or `sm` - compares the given breakpoint with the currently active CSS breakpoint. You can pass modifiers `+` and `-` to make `let isMediumPlus = this.isBreakpoint('md+');`.
-
-### Behavior collections
-
-Selecting elements within your container.
-
-There are two methods for creating `NodeList`'s of items related to your behavior:
-
-* `this.getChild(name, context)`
-* `this.getChildren(name, context)`
-
-Where `name` is the behavior scoped name of the target element - `this.getChild('btn')` will look for a node with a data attribute of `data-mybehavior-btn` inside of the behavior's container element (essentially it performs `this.$node.querySelectorAll(['data-mybehavior-btn'])`).
-
-And `context` will extend the search outside of the behavior's container element to the context provided - `this.getChild('btn', document)` will look for a node with a data attribute of `data-mybehavior-btn` inside of document (essentially it performs `document.querySelectorAll(['data-mybehavior-btn'])`).
-
-The main difference between them is that `this.getChild()` looks for and returns a single `DOMObject` and `this.getChildren()` returns a `NodeList`.
-
-```JavaScript
-this.$btn = this.getChild('btn'); // makes a collection using behavior's `this.getChildren('btn')`
-// or
-this.$btns = this.getChildren('btn'); // makes a collection using behavior's `this.getChildren('btn')`
-```
-
-From `0.3.0` onwards, you can also make behavior collections of any DOM nodes:
-
-```JavaScript
-this.$btn = this.getChild(document.querySelector('button')) // makes a collection based on a single DOM node
-// or
-this.$btns = this.getChild(document.querySelectorAll('button')) // makes a collection based on a single DOM node
-//
-this.$window = this.getChild(window) // makes a collection based on `window`
-//
-this.$documentElement = this.getChild(document.documentElement) // makes a collection based on `document.documentElement`
-````
-
-
-#### Behavior collection methods
-**From `v0.3.0+`, auto applied to `this.$node` in `v0.5.1`**
-
-Behavior collections append some extra methods to the returned items to add and remove event listeners with an internal `AbortController` signal.
-
-A common thing we see in behaviors is lots of `this.$foo.removeEventListener('bar', this.baz);` in a behavior destroy() method.
-Which is the intended use case, but, its easy to forget one and they're a pain to maintain - its a chore.
-
-Another common thing we see in behaviors are utility methods to add event listeners to `NodeList` of items, which again is a chore.
-
-And so to make this easier for developers, behavior collection nodes have two additional methods:
-
-* `.on()`
-* `.off()`
-
-For adding and removing event listeners to collections, which will automatically be removed when the behavior is destroyed (if the container node is removed from the page).
-
-Using `on()`.
-
-```JavaScript
-this.$btns.on('click', this.handleClick); // adds a click listener to all items in the collection with function `this.handleClick`
-// or
-this.$btns.on('click', () => {
-    console.log('hello world'); // adds a click listener to all items in the collection with anonymous function
-});
-// can also pass options
-this.$btns.on('click', this.handleClick, { passive: true }); // adds a click listener to all items in the collection with function `this.handleClick` and `passive: true` option
-// or select single items and add
-this.$btns[0].on('click', this.handleClick); // adds a click listener to the first item in the collection with function `this.handleClick`
-```
-
-Each of these will be automatically cleaned up on behavior `destroy()`.
-
-You could also:
-
-```JavaScript
-window.addEventListener('resize', () => {
-    console.log('resize');
-}, {
-    signal: this.__abortController.signal
-});
-```
-
-And this would also be cleaned up on behavior `destroy()`.
-
-Using `off()` - maybe you want to manually clear some event listeners in one of your methods:
-
-```JavaScript
-this.$btns.off('click', this.handleClick); // removes all `click` listeners with the function `this.handleClick`
-this.$btns.off('click'); // removes all `click` listeners, regardless of their associated functions (so you can clear anonymous functions)
-this.$btns.off(); // removes all event listeners, regardless of their type and associated function (so you can clear anonymous functions)
-this.$btns[0].off('click', this.handleClick); // removes the listener from just the first element
-```
-
-If you select an element that was previously in a selection, it will have on and off methods:
-
-```JavaScript
-this.$btns = this.getChildren('btn');
-console.log(typeof this.$node.querySelector('button').on); // function
-```
-
-Which means you can do:
-
-```JavaScript
-this.$btns.on('click', (event) => {
-    event.currentTarget.off('click'); // will remove all 'click' listeners from the clicked button
-});
-```
-
-Listeners won't be added twice:
-
-```JavaScript
-this.$btns.on('click', this.handleClick);
-this.$btns.on('click', this.handleClick); // no action, won't add the handler twice
-```
-
-Take this example behavior:
-
-```JavaScript
-import { createBehavior } from '@area17/a17-behaviors';
-
-const MyBehavior = createBehavior(
-  'MyBehavior',
-  {
-    action1(e) {
-      ...
-    },
-    action2(e) {
-      ...
-    },
-    action3(e) {
-      ...
-    },
-    action4(e) {
-      ...
-    },
-  },
-  {
-    init() {
-      this.$action1 = this.getChild('action1');
-      this.$action2 = this.getChild('action2');
-      this.$action3 = this.getChild('action3');
-      this.$action4 = this.getChild('action4');
-      // + many more
-
-      this.$action1.addEventListener('click', this.action1);
-      this.$action2.addEventListener('click', this.action2);
-      this.$action3.addEventListener('click', this.action3);
-      this.$action4.addEventListener('click', this.action4);
-      // + many more
-    },
-    destroy() {
-      this.$action1.removeEventListener('click', this.action1);
-      this.$action2.removeEventListener('click', this.action2);
-      this.$action3.removeEventListener('click', this.action3);
-      this.$action4.removeEventListener('click', this.action4);
-      // + many more
-    },
-  }
-);
-
-export default MyBehavior;
-```
-
-Using `on` - could be simplified to:
-
-```JavaScript
-import { createBehavior } from '@area17/a17-behaviors';
-
-const MyBehavior = createBehavior(
-  'MyBehavior',
-  {
-    action1(e) {
-      ...
-    },
-    action2(e) {
-      ...
-    },
-    action3(e) {
-      ...
-    },
-    action4(e) {
-      ...
-    },
-  },
-  {
-    init() {
-      this.$action1 = this.getChild('action1');
-      this.$action2 = this.getChild('action2');
-      this.$action3 = this.getChild('action3');
-      this.$action4 = this.getChild('action4');
-      // + many more
-
-      this.$action1.on('click', this.action1);
-      this.$action2.on('click', this.action2);
-      this.$action3.on('click', this.action3);
-      this.$action4.on('click', this.action4);
-      // + many more
-    },
-    destroy() {
-      // event listeners automatically cleared using internal AbortController
-    },
-  }
-);
-
-export default MyBehavior;
-```
-
-The automatic clearing uses [AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) which is mostly used to abort `fetch` requests before they have completed. For this task, `AbortController` has [widespread browser support](https://caniuse.com/?search=abortcontroller). *But* within the context of adding/removing event listeners, it doesn't have exactly the same browser support. We have tested it and seen support in:
-
-* Safari 15.3+         (26 January 2022)
-* Firefox 86+          (23 February 2021)
-* Chrome 90+           (14 April 2021)
-* Edge 90+             (15 April 2021 - is based on Chrome 90)
-* Opera 76+            (28 April 2021 - is based on Chrome 90)
-* Android browser 7+   (22 August 2016)
-
-If you need additional browser support then you'll need a tiny [polyfill](https://github.com/nuxodin/lazyfill/blob/main/monkeyPatches/addEventListenerSignal.js) to match support as shown on [caniuse](https://caniuse.com/?search=abortcontroller).
-
-Or, if you don't want to rely on the `AbortController`, remember to `off()` all your listeners in the `destroy()` lifecycle method.
-
-**Note:** in version `v0.5.1` `this.$node` is automatically returned as a behavior collection, between `v0.3.0` and `v0.5.1` you would need to `this.$node = this.getChild(this.$node)` to use `on` and `off` with `this.$node`.
-
-## ⚡️ Sub Behaviors
-
-A behavior can also launch a sub behavior if required - this means one behavior can run another. Adding a sub behavior tells the main `manageBehaviors` instance to initialise the behavior and it is then tracked as any other, which means any behavior named options and behavior named children in and on the parent node, will be accessible to the sub behaviors.
-
-```HTML
-<div class="MyBehavior" data-mybehavior-limit="1312" data-sub1-foo="bar">
-  <button data-mybehavior-btn>Click me</button>
-  <ul data-sub1-list>
-    <li data-mybehavior-item>&nbsp;</li>
-    <li data-mybehavior-item>&nbsp;</li>
-    <li data-mybehavior-item>&nbsp;</li>
-  </ul>
-</div>
-```
-
-```JavaScript
-import { createBehavior } from '@area17/a17-behaviors';
-import sub1 from './sub1.js';
-import sub3 from './sub3.js';
-
-const MyBehavior = createBehavior(
-  'MyBehavior',
-  {
-    // Behavior methods
-  },
-  {
-    init() {
-      this.$btn = this.getChild('btn'); // looks for `[data-mybehavior-btn]` element
-
-      // sub behaviors
-      this.addSubBehavior(sub1);
-      this.addSubBehavior('sub2');
-      this.addSubBehavior(sub3, this.$btn, { options: {
-          parentNode: this.$node
-      }});
-    },
-    destroy() {
-      // remove any listeners, intervals etc.
-      this.$btn.removeEventListener('click', this.handleBtnClick);
-      // this.btn is destroyed automatically
-      // sub behaviors are destroyed automatically
-    },
-  }
-);
-
-export default MyBehavior;
-```
-
-`this.addSubBehavior(sub1);` - runs the imported `sub1` behavior `init` method. It will be able to see the `foo` option set on the parent node, and find the `<ul data-sub1-list>` with `this.getChild('list')`.
-
-`this.addSubBehavior('sub2');` - if a behavior with name `sub2` is already imported into the application, either by another behavior, another JS file or in the application.js then it will have its `init` method run. If not, then a dynamic `import` will attempt to load and `init` the behavior.
-
-`this.addSubBehavior(sub3);` - runs the imported `sub3` behavior `init` method, this time passes in which node to attach the behavior to (default is same as parent) and also passes through some options.
-
-## Lazy Behaviors
-
-Behavior is only run if element comes close to being in view. If the behavior module is not already loaded, then then an attempt to `import` the module will be made and then the behavior will be initialised.
-
-⭐️ See [types of behaviors](https://github.com/area17/a17-behaviors/wiki/Core-Concepts#types-of-behaviors) for a run down on the differences between critical, dynamically imported, lazy and non-lazy behaviors.
-
-```HTML
-<div data-behavior-lazy="MyBehavior">
-  ...
-</div>
-```
-
-With `options`:
-
-```HTML
-<div data-behavior-lazy="MyBehavior" data-mybehavior-foo="bar">
-  ...
-</div>
-```
-
-## Lazy behavior media query scoping
-
-For lazy behaviors that you only want to initialise at certain breakpoints, you can optionally select at which breakpoint to initialise the behavior:
-
-```HTML
-<div data-behavior-lazy="myBehavior" data-mybehavior-lazymedia="lg+">
-  ...
-</div>
-```
-
-The `myBehavior` behavior will now only run `init` (or `import` and `init`) *if* the current media query is `lg+` and the element gets close to being in the viewport.
-
-**Note:** If there is a resize event to a smaller media query, the behavior **is not** destroyed, it will remain running and so you may want to handle this situation with a media query scope [Media query scoping](#Media-query-scoping).
-
-## Media query scoping
-
-To alter a behavior at a breakpoint, in this example large and larger breakpoints, `lg+` you can scope a behavior to a media query:
-
-```HTML
-<div class="MyBehavior" data-mybehavior-media="lg+">
-  ...
-</div>
-```
-
-```JavaScript
-import { createBehavior } from '@area17/a17-behaviors';
-
-const MyBehavior = createBehavior(
-  'MyBehavior',
-  {
-    // behavior methods
-  },
-  {
-    init() {
-      this.foo = '-';
+      this.isActive = false;
+      this.$node.on('click', this.toggle);
     },
     enabled() {
-      this.foo = 'large';
+      this.isActive = true;
     },
     disabled() {
-      this.foo = 'small';
-    },
-    destroy() {
-      // this.foo is destroyed automatically
+      this.isActive = false;
     },
   }
 );
-
-export default MyBehavior;
 ```
 
-In this example, initially `this.foo` will be `-`. If the media query is smaller than `lg` then `this.foo` will be `small` and when the media query is large and above, then `this.foo` will be `large`. If the window is resized, these values will automatically update.
+In this pattern:
 
+- `init()` still runs
+- `enabled()` runs when the breakpoint matches
+- `disabled()` runs when it stops matching
 
+## Related pages
+
+- [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior)
+- [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)
+- [Setup](https://github.com/area17/a17-behaviors/wiki/Setup)
+- [More examples](https://github.com/area17/a17-behaviors/wiki/More-examples)
