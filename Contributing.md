@@ -1,33 +1,53 @@
-## 🧭 Where to Start
+## Purpose
 
-- **Found a bug?** Open an [Github Issue](https://github.com/area17/a17-behaviors/issues) with clear steps to reproduce and any relevant context.
-- **Want to improve something?** Check the open issues or submit a proposal first via [Github Issues](https://github.com/area17/a17-behaviors/issues).
-- **New to the project?** Start by reading the [README](https://github.com/area17/a17-behaviors#readme) and the [Core Concepts](https://github.com/area17/a17-behaviors/wiki/Core-Concepts) to get familiar.
+This page covers how to contribute to A17 Behaviors.
 
-## 🛠️ How to Contribute
+## Before you start
 
-1. **Fork** the repo and clone it locally.
-2. Create a new branch:
-   ```bash
-   git checkout -b your-feature-name
-   ```
+If you have found a bug or want to propose a change, start with [GitHub Issues](https://github.com/area17/a17-behaviors/issues).
+
+That helps make sure:
+
+- the problem is clear
+- the proposed change is useful
+- someone is not already working on the same thing
+
+If you are new to the project, read:
+
+- the [README](https://github.com/area17/a17-behaviors#readme)
+- [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started)
+- [Core Concepts](https://github.com/area17/a17-behaviors/wiki/Core-Concepts)
+
+## Contribution flow
+
+1. Fork the repository and clone it locally.
+2. Create a branch for your work.
 3. Make your changes.
-4. Write or update tests if applicable.
-5. Run tests (coming soon if testing is added).
-6. Push your changes and open a Pull Request.
+4. Update documentation and tests if needed.
+5. Open a pull request.
 
-Make sure your PR includes:
+## Pull request expectations
 
-* A clear description of what the change does
-* Any relevant screenshots or code samples
-* Reference to any related issues (e.g. Closes #12)
+A pull request should include:
 
-## 📄 Code Style and Conventions
+- a clear description of what changed
+- any relevant context or reasoning
+- links to related issues when applicable
 
-* Use modern, clean, vanilla JavaScript (ES6+).
-* Prefer clarity over cleverness.
-* If you’re extending or modifying core logic, ensure backward compatibility unless it’s a breaking release.
+If a UI or behavior change is easier to understand visually, include screenshots or a short example.
 
-## 🤝 Code of Conduct
+## Code style
 
-We’re committed to a welcoming and inclusive community. Please review our [Code of Conduct](https://github.com/area17/a17-behaviors/CODE_OF_CONDUCT.md) before contributing.
+Keep changes:
+
+- clear
+- small where possible
+- consistent with the existing codebase
+
+Use modern vanilla JavaScript and prefer straightforward code over clever code.
+
+If you are changing core behavior logic, keep backward compatibility in mind unless the change is intentionally breaking.
+
+## Code of conduct
+
+Please read the [Code of Conduct](https://github.com/area17/a17-behaviors/CODE_OF_CONDUCT.md) before contributing.

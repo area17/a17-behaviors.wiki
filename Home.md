@@ -2,34 +2,82 @@
 
 &nbsp;
 
-**A17 Behaviors** is a lightweight JavaScript framework designed to seamlessly attach behaviors — such as interactions, event listeners, and DOM manipulations — to HTML elements using declarative `data-behavior` attributes.
+A17 Behaviors is a lightweight JavaScript framework designed to seamlessly attach JavaScript functions (behaviors) to HTML elements using declarative `data-behavior` attributes.
 
 It helps keep your JavaScript modular, discoverable, and maintainable by clearly showing which behaviors apply to each DOM node.
 
----
+## Why use it?
 
-## 🚀 Key Features
+- Put behavior declarations in the markup with `data-behavior`
+- Keep JavaScript modular and tied to a component root node
+- Let the library initialize and destroy behaviors as the DOM changes
+- Support lazy initialization and dynamic imports when needed
+- Keep responsive behavior logic close to the behavior itself
 
-- **Declarative Binding** — Attach behaviors directly in HTML using `data-behavior`
-- **Lazy Initialization** — Defer behavior activation with `data-behavior-lazy`
-- **Dynamic Behavior Loading** — Load only what's needed with Vite or Webpack
-- **Modular Architecture** — Separate your JS behaviors into clean, reusable components
-- **Automatic Management** — Observes the DOM for changes and initializes/destroys behaviors
-- **Lifecycle Hooks** — Useful hooks like `init`, `destroy`, `resized`, `mediaQueryUpdated`, `intersectionIn`, and `intersectionOut`
-- **Tiny Footprint** — Only ~4KB gzipped, written in fast Vanilla JS
+## The core idea
 
----
+You declare a behavior in HTML:
 
-## 📚 Documentation Overview
+```html
+<button data-behavior="showAlert">Click me</button>
+```
 
-- 👉 [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started) — Set up and use A17 Behaviors in your project
-- 🧠 [Core Concepts](https://github.com/area17/a17-behaviors/wiki/Core-Concepts) — Learn how behaviors are created, managed, and extended
-- ⚙️ [Setup](https://github.com/area17/a17-behaviors/wiki/Setup) — required CSS, importing multiple behaviors, lazy initializing, dynamic imports, and bundler integration
-- 📖 [manageBehavior options](https://github.com/area17/a17-behaviors/wiki/manageBehavior-options)
-- 📖 [manageBehavior events](https://github.com/area17/a17-behaviors/wiki/manageBehavior-events)
-- 📖 [Anatomy of a behavior](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior)
-- 📖 [Extending a behavior](https://github.com/area17/a17-behaviors/wiki/Extending-a-behavior)
-- 📖 [Lazy behaviors](https://github.com/area17/a17-behaviors/wiki/Lazy-behaviors)
-- 📖 [Media query scoping](https://github.com/area17/a17-behaviors/wiki/Media-query-scoping)
-- 📖 [Lazy behaviors media query scoping](https://github.com/area17/a17-behaviors/wiki/Lazy-behavior-media-query-scoping)
-- 🤝 [Contributing](https://github.com/area17/a17-behaviors/wiki/Contributing) — How to contribute and report issues
+You write a behavior module:
+
+```javascript
+import { createBehavior } from '@area17/a17-behaviors';
+
+const showAlert = createBehavior(
+  'showAlert',
+  {
+    handleClick() {
+      window.alert('Hello world');
+    },
+  },
+  {
+    init() {
+      this.$node.on('click', this.handleClick);
+    },
+  }
+);
+
+export default showAlert;
+```
+
+You register it once in your application entry:
+
+```javascript
+import { manageBehaviors } from '@area17/a17-behaviors';
+import showAlert from './behaviors/showAlert';
+
+document.addEventListener('DOMContentLoaded', () => {
+  manageBehaviors.init(
+    {
+      showAlert,
+    },
+    {
+      breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
+    }
+  );
+});
+```
+
+## Start here
+
+If you are new to the library, read these in order:
+
+1. [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started)
+2. [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior)
+3. [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)
+
+## Look things up
+
+If you already use the library and just need a specific topic:
+
+- [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors) for `init()`, `add()`, `scan()`, options, and debugging
+- [API Reference](https://github.com/area17/a17-behaviors/wiki/API-Reference) for a concise public API lookup
+- [Setup](https://github.com/area17/a17-behaviors/wiki/Setup) for required CSS and application-level setup
+- [Vite and Webpack Setup](https://github.com/area17/a17-behaviors/wiki/Vite-and-Webpack-Setup) for Vite and Webpack
+- [Anatomy of a behavior](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior) for legacy deep-dive notes and examples
+- [Extending a behavior](https://github.com/area17/a17-behaviors/wiki/Extending-a-behavior)
+- [More examples](https://github.com/area17/a17-behaviors/wiki/More-examples)

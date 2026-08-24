@@ -1,99 +1,80 @@
-## A more fleshed out behavior
+## Purpose
 
-A quick text block with a "read more" reveal interaction:
+This page collects fuller examples.
 
-```HTML
+Use it when you already understand the basics and want to see a few realistic patterns.
+
+## Read more behavior
+
+A small read-more interaction:
+
+```html
 <div class="m-read-more" data-behavior="mReadMore">
-    <p class="a-text f-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis risus mi, dignissim sit amet dapibus sed, aliquet ut purus. Nulla facilisi. Ut hendrerit ante libero, non euismod tortor efficitur bibendum.</p>
-    <button class="a-btn m-read-more__btn" data-mreadmore-btn>Read more</button>
+  <p class="a-text f-body">
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+  </p>
+  <button class="a-btn m-read-more__btn" data-mreadmore-btn>
+    Read more
+  </button>
 </div>
 ```
 
-```CSS
+```css
 .m-read-more p {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
 .m-read-more.s-expanded p {
   -webkit-line-clamp: unset;
 }
+
 .m-read-more.s-expanded .m-read-more__btn {
   display: none;
 }
 ```
 
-```JavaScript
+```javascript
 import { createBehavior } from '@area17/a17-behaviors';
 
-const mReadMore = createBehavior('mReadMore',
-    {
-        toggleVisibility(e) {
-            e.preventDefault();
-            e.stopPropagation();
+const mReadMore = createBehavior(
+  'mReadMore',
+  {
+    toggleVisibility(event) {
+      event.preventDefault();
+      event.stopPropagation();
 
-            this.visible = !this.visible;
-            this.$btn.setAttribute('aria-hidden', this.visible);
-            this.$node.classList.toggle('s--expanded', this.visible);
-        }
+      this.visible = !this.visible;
+      this.$btn.setAttribute('aria-hidden', this.visible);
+      this.$node.classList.toggle('s-expanded', this.visible);
     },
-    {
-        init() {
-            this.visible = false;
-            this.$btn = this.getChild('btn');
-
-            this.$btn.addEventListener('click', this.toggleVisibility, false);
-        },
-        destroy() {
-            this.$btn.removeEventListener('click', this.toggleVisibility);
-        }
-    }
+  },
+  {
+    init() {
+      this.visible = false;
+      this.$btn = this.getChild('btn');
+      this.$btn.on('click', this.toggleVisibility);
+    },
+  }
 );
 
 export default mReadMore;
 ```
 
-Naming nodes with a `$`, eg. `this.$btn` is just an A17 convention to mark a node from a variable.
+This pattern shows:
 
-Using [Behavior collection methods](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#behavior-collection-methods) (from `v0.3.0+`) - even simpler:
+- one root behavior node
+- one scoped child lookup
+- one simple UI state value
+- `.on()` for listener cleanup
 
-```JavaScript
-import { createBehavior } from '@area17/a17-behaviors';
+## Multiple behaviors on one node
 
-const mReadMore = createBehavior('mReadMore',
-    {
-        toggleVisibility(e) {
-            e.preventDefault();
-            e.stopPropagation();
+A single DOM node can have more than one behavior:
 
-            this.visible = !this.visible;
-            this.$btn.setAttribute('aria-hidden', this.visible);
-            this.$node.classList.toggle('s--expanded', this.visible);
-        }
-    },
-    {
-        init() {
-            this.visible = false;
-            this.$btn = this.getChild('btn');
-
-            this.$btn.on('click', this.toggleVisibility); // using `on` behavior collection method
-        },
-        destroy() {
-            // no 'removeEventListener' required, auto handled
-        }
-    }
-);
-
-export default mReadMore;
-```
-
-
-## Multiple instances of a behavior, multiple behaviors on a single DOM node, send messages between nodes
-
-A modal window toggle caller, with a GTM send.
-
-```HTML
+```html
 <button
   class="a-btn a-btn--as-link"
   data-behavior="oModalToggle gtm"
@@ -104,7 +85,57 @@ A modal window toggle caller, with a GTM send.
 >
   Login
 </button>
+```
 
+Each behavior is scoped separately on the same element.
+
+That means:
+
+- each behavior has its own options
+- each behavior has its own lifecycle
+- the same node can participate in more than one interaction
+
+## Sending custom events
+
+One behavior can communicate with the rest of the app through custom events.
+
+Example:
+
+```javascript
+import { createBehavior } from '@area17/a17-behaviors';
+
+const gtm = createBehavior(
+  'gtm',
+  {
+    send() {
+      document.dispatchEvent(
+        new CustomEvent('gtm:send', {
+          detail: {
+            category: this.options.category,
+            action: this.options.action,
+            location: this.options.location,
+          },
+        })
+      );
+    },
+  },
+  {
+    init() {
+      this.$node.on('click', this.send);
+    },
+  }
+);
+
+export default gtm;
+```
+
+This is usually a good way to pass messages between separate behaviors without tightly coupling them.
+
+## Media-scoped interaction
+
+This example shows a behavior that is only active at certain breakpoints:
+
+```html
 <button
   class="a-btn a-btn--as-link"
   data-behavior="oModalToggle"
@@ -117,80 +148,60 @@ A modal window toggle caller, with a GTM send.
 </button>
 ```
 
-```JavaScript
+```javascript
 import { createBehavior } from '@area17/a17-behaviors';
 
-const gtm = createBehavior('gtm',
-    {
-        send(event) {
-          document.dispatchEvent(new CustomEvent('gtm:send', {
-              detail: {
-                  category: this.options.category,
-                  action: this.options.action,
-                  location: this.options.location,
-              }
-          }));
+const oModalToggle = createBehavior(
+  'oModalToggle',
+  {
+    toggle(event) {
+      if (!this.isActive) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      document.dispatchEvent(
+        new CustomEvent('oModal:toggle', {
+          detail: {
+            panel: this.options.panel,
+            caller: this.options.caller
+              ? document.getElementById(this.options.caller)
+              : this.$node,
+            options: this.options,
+          },
+        })
+      );
     },
-    {
-        init() {
-            this.$node.addEventListener('click', this.send, false);
-        },
-        destroy() {
-            this.$node.removeEventListener('click', this.send);
-        }
-    }
-);
-
-export default gtm;
-```
-
-```JavaScript
-import { createBehavior } from '@area17/a17-behaviors';
-
-const oModalToggle = createBehavior('oModalToggle',
-    {
-        toggle(event) {
-            if (this.enabled) {
-                event.preventDefault();
-                event.stopPropagation();
-
-                document.dispatchEvent(new CustomEvent('oModal:toggle', {
-                    detail: {
-                        panel: this.options.panel,
-                        caller: this.options.caller ? document.getElementById(this.options.caller) : this.$node,
-                        options: this.options
-                    }
-                }));
-            }
-        }
+  },
+  {
+    init() {
+      this.isActive = false;
+      this.$node.on('click', this.toggle);
     },
-    {
-        init() {
-            this.$node.addEventListener('click', this.toggle, false);
-        },
-        enabled() {
-            this.enabled = true;
-        },
-        disabled() {
-            this.enabled = false;
-        },
-        destroy() {
-            this.$node.removeEventListener('click', this.toggle);
-        }
-    }
+    enabled() {
+      this.isActive = true;
+    },
+    disabled() {
+      this.isActive = false;
+    },
+  }
 );
 
 export default oModalToggle;
 ```
 
-A single element can have multiple behaviors, each instance of a behavior is scoped to itself on the node separately.
+This pattern is useful when a behavior should exist on the page but only be active at certain breakpoints.
 
-Multiple elements within the page can use the same behavior, each instance of the behavior is scoped to the DOM node that called the behavior.
+## Notes
 
-Here, the first `oModalToggle` sends a custom event to request the toggling of the `login` modal, as passed through to the options via `data-omodaltoggle-panel="login"`.
+- Naming DOM node variables with `$` is an AREA 17 convention.
+- If behaviors need to communicate, custom events are usually a good default.
+- If you need the lower-level collection details, see [Anatomy of a behavior](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior).
 
-The second `oModalToggle` is only enabled on medium and below breakpoints, `md-` and passes through a different set of options to request the toggle of the `product-sizes` modal.
+## Related pages
 
-To send messages and information between behaviors, use custom events with data attached. If you need a data store, you could use [A17 Helpers `store.js`](https://code.area17.com/a17/a17-helpers/-/blob/master/src/utility/store.js).
-
-Using [Behavior collection methods](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior#behavior-collection-methods) you could replace the `this.$node.addEventListener` with `this.$node.on` and remove the `this.$node.removeEventListener` and have the listeners automatically removed.
+- [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior)
+- [Anatomy of a behavior](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior)
+- [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)

@@ -1,75 +1,131 @@
-## 📦 Installation
+## Goal
 
-Install the package using npm:
+Get one behavior working as quickly as possible.
+
+By the end of this page you will have:
+
+- declared a behavior in markup
+- created the behavior module
+- registered it with `manageBehaviors`
+
+## 1. Install the package
 
 ```bash
 npm install @area17/a17-behaviors
 ```
 
-## 🧩 Basic Usage
+## 2. Add a behavior to your markup
 
-### 1. Add a Behavior in Your HTML
-
-Use the data-behavior attribute to declare a behavior on any DOM element:
+Use `data-behavior` on the root node for the interaction:
 
 ```html
-<button data-behavior="showAlert">Click me</button>
+<button class="a-btn" data-behavior="showAlert">
+  Click me
+</button>
 ```
 
-### 2. Create a Behavior
+The value of `data-behavior` is the behavior name the library will look for.
 
-Define your behavior using the createBehavior function:
+## 3. Create the behavior module
 
-```JavaScript
+Create a behavior file such as `src/behaviors/showAlert.js`:
+
+```javascript
 import { createBehavior } from '@area17/a17-behaviors';
 
-const showAlert = createBehavior('showAlert',
-    {
-        alert(val) {
-            window.alert('Hello world!');
-        }
+const showAlert = createBehavior(
+  'showAlert',
+  {
+    handleClick() {
+      window.alert('Hello world');
     },
-    {
-        init() {
-            this.$node.addEventListener('click', this.alert);
-        },
-        destroy() {
-            this.$node.removeEventListener('click', this.alert);
-        }
-    }
+  },
+  {
+    init() {
+      this.$node.on('click', this.handleClick);
+    },
+  }
 );
 
 export default showAlert;
 ```
 
-### 3. Initialize Behaviors in Your Application
+What this does:
 
-Register and initialize behaviors using manageBehaviors. This is typically done in your main JavaScript entry file:
+- `createBehavior()` defines a behavior module
+- `init()` runs when the matching DOM node is found
+- `this.$node` is the node with `data-behavior="showAlert"`
+- `.on()` attaches the listener and cleans it up automatically when the behavior is destroyed
 
-```JavaScript
+## 4. Register behaviors in your application entry
+
+In your main application JavaScript:
+
+```javascript
 import { manageBehaviors } from '@area17/a17-behaviors';
 import showAlert from './behaviors/showAlert';
 
 document.addEventListener('DOMContentLoaded', () => {
-    manageBehaviors.init({
-        showAlert
-    }, {
-        breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
-    });
+  manageBehaviors.init(
+    {
+      showAlert,
+    },
+    {
+      breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
+    }
+  );
 });
 ```
 
-## 🧠 What’s Happening Behind the Scenes?
+This does two things:
 
-A17 Behaviors looks for `data-behavior="..."` in your DOM.
+- loads the behaviors you pass in
+- scans the document for matching `data-behavior` declarations and initializes them
 
-When a match is found, the behavior is initialized and its `init()` method is called.
+## 5. Understand the default flow
 
-If the element is removed or changed, the `destroy()` method is triggered.
+After `manageBehaviors.init()` runs:
 
-## ✅ Next Steps
+1. the library looks for matching behavior declarations in the DOM
+2. it creates an instance of each matching behavior
+3. it runs each behavior's `init()` lifecycle method
+4. it watches for later DOM changes and initializes or destroys behaviors as needed
 
-Now that you’ve seen a working example, check out:
+## Typical project structure
 
-* [Core Concepts](https://github.com/area17/a17-behaviors/wiki/Core-Concepts) - to learn how behaviors are structured
-* [Setup](https://github.com/area17/a17-behaviors/wiki/Setup) - required CSS, importing multiple behaviors, lazy initializing, dynamic imports, and bundler integration
+A common setup looks like this:
+
+```text
+src/
+  application.js
+  behaviors/
+    index.js
+    showAlert.js
+```
+
+For example:
+
+```javascript
+// src/behaviors/index.js
+export { default as showAlert } from './showAlert';
+```
+
+```javascript
+// src/application.js
+import { manageBehaviors } from '@area17/a17-behaviors';
+import * as Behaviors from './behaviors';
+
+document.addEventListener('DOMContentLoaded', () => {
+  manageBehaviors.init(Behaviors, {
+    breakpoints: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'],
+  });
+});
+```
+
+## Next
+
+Read these next:
+
+- [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior) for lifecycle methods, child selectors, options, and listener cleanup
+- [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors) for `init()`, `add()`, `scan()`, and dynamic DOM handling
+- [Setup](https://github.com/area17/a17-behaviors/wiki/Setup) for required breakpoint CSS and app-level setup details
