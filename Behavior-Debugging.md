@@ -1,7 +1,3 @@
-## Purpose
-
-This page covers the development-only debugging helpers exposed by `manageBehaviors`.
-
 These helpers are only available when the library is built in development mode.
 
 For the setup needed to expose `manageBehaviors` globally, see [Setup](https://github.com/area17/a17-behaviors/wiki/Setup).

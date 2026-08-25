@@ -1,5 +1,3 @@
-## Purpose
-
 This page covers application-level setup.
 
 Use it for:

@@ -1,11 +1,3 @@
-## Purpose
-
-This page explains the ideas behind the library.
-
-Use it if you want the mental model, the history, and the main categories of behavior the library supports.
-
-If you want to get started quickly, use [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started) instead.
-
 ## Background
 
 [AREA 17](http://www.area17.com/) has been using `data-behavior` bindings to connect JavaScript to DOM nodes since 2012.

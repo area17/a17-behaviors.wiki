@@ -1,9 +1,3 @@
-## Purpose
-
-This page shows the main authoring model for writing behaviors.
-
-If you only need to get started, read [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started) first.
-
 ## Basic shape
 
 ```html

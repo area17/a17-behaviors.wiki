@@ -1,17 +1,4 @@
-## Purpose
-
-This page covers Vite and Webpack configuration for A17 Behaviors.
-
-Use it for:
-
-- passing development or production mode
-- Vite configuration
-- Webpack configuration
-- the extra configuration needed for dynamic behavior loading
-
-If you only need the normal application bootstrap, use [Setup](https://github.com/area17/a17-behaviors/wiki/Setup).
-
-For the concept of critical vs dynamically imported behaviors, see [Core Concepts](https://github.com/area17/a17-behaviors/wiki/Core-Concepts).
+An explanation of the concept of critical vs dynamically imported behaviors, see [Core Concepts](https://github.com/area17/a17-behaviors/wiki/Core-Concepts).
 
 ## What is required vs optional
 

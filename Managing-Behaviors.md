@@ -1,5 +1,3 @@
-## Purpose
-
 `manageBehaviors` is the runtime that connects your markup to your behavior modules.
 
 It is responsible for:
@@ -54,8 +52,6 @@ manageBehaviors.init(Behaviors, {
 ```
 
 ### `options`
-
-Common options:
 
 - `breakpoints`
 - `dataAttr`

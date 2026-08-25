@@ -178,8 +178,6 @@ manageBehaviors.init(Behaviors, {
 
 ### `options`
 
-Common options:
-
 - `breakpoints`
 - `dataAttr`
 - `lazyAttr`

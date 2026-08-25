@@ -1,13 +1,3 @@
-## Goal
-
-Get one behavior working as quickly as possible.
-
-By the end of this page you will have:
-
-- declared a behavior in markup
-- created the behavior module
-- registered it with `manageBehaviors`
-
 ## 1. Install the package
 
 ```bash

@@ -1,9 +1,3 @@
-## Purpose
-
-This page collects fuller examples.
-
-Use it when you already understand the basics and want to see a few realistic patterns.
-
 ## Read more behavior
 
 A small read-more interaction:

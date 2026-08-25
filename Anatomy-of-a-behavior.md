@@ -1,10 +1,6 @@
-## Purpose
+Use [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior) for the basic authoring flow.
 
-This page covers the parts of behavior authoring that go beyond the first example.
-
-Use [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior) for the main authoring flow.
-
-Use this page for:
+This page covers:
 
 - behavior collections
 - `.on()` and `.off()`

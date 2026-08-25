@@ -1,12 +1,8 @@
-## Purpose
-
-This page covers `extendBehavior()`.
-
-Use it when you want a new behavior that reuses most of an existing one but changes a few methods or lifecycle hooks.
-
-## Signature
+## Usage
 
 ```javascript
+import { extendBehavior } from '@area17/a17-behaviors';
+
 extendBehavior(behavior, name, methods, lifecycle);
 ```
 
