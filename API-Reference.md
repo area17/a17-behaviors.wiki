@@ -62,6 +62,8 @@ Common hooks:
 - `intersectionOut()`
 - `destroy()`
 
+`destroy()` is where you clean up behavior work before the node is removed, especially in PJAX flows, single-page style navigation, or any app that adds and removes HTML after page load.
+
 ## Behavior instance API
 
 Inside a behavior, the most commonly used instance properties and methods are:

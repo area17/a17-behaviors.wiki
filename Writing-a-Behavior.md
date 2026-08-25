@@ -151,6 +151,17 @@ Common ones:
 - `intersectionOut()` runs when it leaves the viewport
 - `destroy()` runs before the behavior instance is removed
 
+`destroy()` is most useful when HTML is being added, replaced, or removed after page load.
+
+That includes things like:
+
+- PJAX or page-transition systems
+- single-page app style navigation
+- AJAX-rendered partials
+- components being inserted and removed dynamically
+
+Use it to clean up anything the behavior created, especially manual event listeners, timers, observers, or third-party instances.
+
 Example:
 
 ```javascript
