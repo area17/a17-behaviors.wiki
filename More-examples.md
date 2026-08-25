@@ -192,10 +192,10 @@ This pattern is useful when a behavior should exist on the page but only be acti
 
 - Naming DOM node variables with `$` is an AREA 17 convention.
 - If behaviors need to communicate, custom events are usually a good default.
-- If you need the lower-level collection details, see [Anatomy of a behavior](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior).
+- If you need the lower-level collection details, see [Behavior Patterns](https://github.com/area17/a17-behaviors/wiki/Behavior-Patterns).
 
 ## Related pages
 
 - [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior)
-- [Anatomy of a behavior](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior)
+- [Behavior Patterns](https://github.com/area17/a17-behaviors/wiki/Behavior-Patterns)
 - [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)

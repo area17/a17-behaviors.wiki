@@ -47,7 +47,55 @@ What this does:
 - `this.$node` is the node with `data-behavior="showAlert"`
 - `.on()` attaches the listener and cleans it up automatically when the behavior is destroyed
 
-## 4. Register behaviors in your application entry
+## 4. Add the breakpoint CSS
+
+Responsive behavior features depend on the current breakpoint being available in CSS.
+
+Set a `--breakpoint` custom property on `:root` and update it at each breakpoint:
+
+```css
+:root {
+  --breakpoint: 'xs';
+}
+
+@media screen and (min-width: 544px) {
+  :root {
+    --breakpoint: 'sm';
+  }
+}
+
+@media screen and (min-width: 650px) {
+  :root {
+    --breakpoint: 'md';
+  }
+}
+
+@media screen and (min-width: 990px) {
+  :root {
+    --breakpoint: 'lg';
+  }
+}
+
+@media screen and (min-width: 1300px) {
+  :root {
+    --breakpoint: 'xl';
+  }
+}
+
+@media screen and (min-width: 1520px) {
+  :root {
+    --breakpoint: 'xxl';
+  }
+}
+```
+
+See:
+- [`this.isBreakpoint()`](https://github.com/area17/a17-behaviors/wiki/API-Referenc#thisisbreakpointquery)
+- [Media scoping](https://github.com/area17/a17-behaviors/wiki/Behavior-Patterns#media-scoping)
+
+If you already use A17 Tailwind plugins or A17 SCSS utilities, this may already exist in your project.
+
+## 5. Register behaviors in your application entry
 
 In your main application JavaScript:
 
@@ -72,7 +120,7 @@ This does two things:
 - loads the behaviors you pass in
 - scans the document for matching `data-behavior` declarations and initializes them
 
-## 5. Understand the default flow
+## 6. Understand the default flow
 
 After `manageBehaviors.init()` runs:
 
@@ -112,10 +160,41 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 ```
 
+## Additional setup patterns
+
+### Organizing behavior imports
+
+As the number of behaviors grows, it helps to gather them in one module.
+
+### Exposing `manageBehaviors` globally
+
+You do not need to do this for normal use.
+
+It can help if you want easier inspection in the browser console during development.
+
+For the debug helpers available in development mode, see [Behavior Debugging](https://github.com/area17/a17-behaviors/wiki/Behavior-Debugging).
+
+### No critical behaviors
+
+You can initialize the runtime without passing a behavior collection:
+
+```javascript
+import { manageBehaviors } from '@area17/a17-behaviors';
+
+document.addEventListener('DOMContentLoaded', () => {
+  manageBehaviors.init(null, {
+    breakpoints: ['sm', 'md', 'lg', 'xl'],
+  });
+});
+```
+
+This is useful if you intend to load everything dynamically.
+
 ## Next
 
 Read these next:
 
-- [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior) for lifecycle methods, child selectors, options, and listener cleanup
-- [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors) for `init()`, `add()`, `scan()`, and dynamic DOM handling
-- [Setup](https://github.com/area17/a17-behaviors/wiki/Setup) for required breakpoint CSS and app-level setup details
+- [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior)
+- [Behavior Patterns](https://github.com/area17/a17-behaviors/wiki/Behavior-Patterns)
+- [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)
+- [Vite and Webpack Setup](https://github.com/area17/a17-behaviors/wiki/Vite-and-Webpack-Setup)

@@ -21,7 +21,7 @@ Creates a behavior definition.
 See also:
 
 - [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior)
-- [Anatomy of a behavior](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior)
+- [Behavior Patterns](https://github.com/area17/a17-behaviors/wiki/Behavior-Patterns)
 
 ```javascript
 createBehavior(name, methods, lifecycle);

@@ -207,7 +207,7 @@ Markup would then use:
 
 Responsive behavior features depend on the breakpoint system you pass to `manageBehaviors.init()`.
 
-The library expects your CSS to expose the current breakpoint. The usual AREA 17 setup is documented in [Setup](https://github.com/area17/a17-behaviors/wiki/Setup).
+The library expects your CSS to expose the current breakpoint. The usual setup is documented in [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started).
 
 ## Debugging in development
 
@@ -235,5 +235,5 @@ For the full list, see [Behavior Debugging](https://github.com/area17/a17-behavi
 
 - [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started)
 - [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior)
-- [Setup](https://github.com/area17/a17-behaviors/wiki/Setup)
+- [Behavior Patterns](https://github.com/area17/a17-behaviors/wiki/Behavior-Patterns)
 - [Vite and Webpack Setup](https://github.com/area17/a17-behaviors/wiki/Vite-and-Webpack-Setup)

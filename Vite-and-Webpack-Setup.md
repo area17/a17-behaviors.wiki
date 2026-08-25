@@ -8,7 +8,7 @@ You usually only need:
 
 - your normal application entry
 - `manageBehaviors.init(...)`
-- breakpoint CSS from [Setup](https://github.com/area17/a17-behaviors/wiki/Setup)
+- breakpoint CSS from [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started)
 
 ### Optional
 
@@ -243,6 +243,6 @@ If your project already uses component folders heavily, either:
 ## Related pages
 
 - [Core Concepts](https://github.com/area17/a17-behaviors/wiki/Core-Concepts)
-- [Setup](https://github.com/area17/a17-behaviors/wiki/Setup)
+- [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started)
 - [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)
 - [Behavior Debugging](https://github.com/area17/a17-behaviors/wiki/Behavior-Debugging)

@@ -143,4 +143,4 @@ The most relevant helpers are:
 - [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started)
 - [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior)
 - [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)
-- [Setup](https://github.com/area17/a17-behaviors/wiki/Setup)
+- [Behavior Patterns](https://github.com/area17/a17-behaviors/wiki/Behavior-Patterns)

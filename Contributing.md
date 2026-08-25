@@ -1,7 +1,3 @@
-## Purpose
-
-This page covers how to contribute to A17 Behaviors.
-
 ## Before you start
 
 If you have found a bug or want to propose a change, start with [GitHub Issues](https://github.com/area17/a17-behaviors/issues).

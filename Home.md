@@ -68,7 +68,8 @@ If you are new to the library, read these in order:
 
 1. [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started)
 2. [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior)
-3. [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)
+3. [Behavior Patterns](https://github.com/area17/a17-behaviors/wiki/Behavior-Patterns)
+4. [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)
 
 ## Look things up
 
@@ -76,10 +77,10 @@ If you already use the library and just need a specific topic:
 
 - [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors) for `init()`, `add()`, `scan()`, options, and debugging
 - [API Reference](https://github.com/area17/a17-behaviors/wiki/API-Reference) for a concise public API lookup
-- [Setup](https://github.com/area17/a17-behaviors/wiki/Setup) for required CSS and application-level setup
+- [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started) for install, bootstrap, breakpoint CSS, and first setup
 - [Vite and Webpack Setup](https://github.com/area17/a17-behaviors/wiki/Vite-and-Webpack-Setup) for Vite and Webpack
 - [Core Concepts](https://github.com/area17/a17-behaviors/wiki/Core-Concepts) for the mental model behind the library
-- [Anatomy of a behavior](https://github.com/area17/a17-behaviors/wiki/Anatomy-of-a-behavior) for legacy deep-dive notes and examples
+- [Behavior Patterns](https://github.com/area17/a17-behaviors/wiki/Behavior-Patterns) for advanced authoring patterns
 - [Extending a behavior](https://github.com/area17/a17-behaviors/wiki/Extending-a-behavior)
 - [More examples](https://github.com/area17/a17-behaviors/wiki/More-examples)
 - [Contributing](https://github.com/area17/a17-behaviors/wiki/Contributing) if you want to help maintain the project

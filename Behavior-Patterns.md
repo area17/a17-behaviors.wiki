@@ -6,6 +6,7 @@ This page covers:
 - `.on()` and `.off()`
 - sub-behaviors
 - lazy behavior patterns
+- responsive behavior patterns
 - media-scoped behavior patterns
 
 ## Behavior collections
@@ -120,6 +121,27 @@ This is useful when:
 
 It is still an advanced pattern. Most behaviors should stay as a single root behavior unless composition is clearly helping.
 
+## Responsive behavior
+
+If a behavior should only be active at certain breakpoints, scope it in the markup:
+
+```html
+<button
+  data-behavior="oModalToggle"
+  data-omodaltoggle-media="md-"
+  data-omodaltoggle-panel="product-sizes"
+>
+  Product Sizes
+</button>
+```
+
+In this setup:
+
+- `init()` still runs when the behavior is created
+- `enabled()` and `disabled()` control the active state as breakpoints change
+
+For application setup details, see [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started).
+
 ## Lazy behaviors
 
 Use `data-behavior-lazy` when a behavior should initialize only when the node approaches the viewport.
@@ -211,5 +233,5 @@ In this pattern:
 
 - [Writing a Behavior](https://github.com/area17/a17-behaviors/wiki/Writing-a-Behavior)
 - [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)
-- [Setup](https://github.com/area17/a17-behaviors/wiki/Setup)
+- [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started)
 - [More examples](https://github.com/area17/a17-behaviors/wiki/More-examples)

@@ -192,41 +192,6 @@ const oModalToggle = createBehavior(
 );
 ```
 
-## Responsive behavior
-
-If a behavior should only be active at certain breakpoints, scope it in the markup:
-
-```html
-<button
-  data-behavior="oModalToggle"
-  data-omodaltoggle-media="md-"
-  data-omodaltoggle-panel="product-sizes"
->
-  Product Sizes
-</button>
-```
-
-In this setup:
-
-- `init()` still runs when the behavior is created
-- `enabled()` and `disabled()` control the active state as breakpoints change
-
-For application setup details, see [Setup](https://github.com/area17/a17-behaviors/wiki/Setup).
-
-## Sub-behaviors
-
-Behaviors can start other behaviors with `addSubBehavior()`.
-
-Use this sparingly. It is useful when a parent behavior needs to attach a second behavior on purpose.
-
-```javascript
-init() {
-  this.addSubBehavior('gtm');
-}
-```
-
-This is an advanced pattern. Start with a single root behavior unless you have a clear reason not to.
-
 ## Practical guidance
 
 - Keep one behavior focused on one component root
@@ -235,8 +200,11 @@ This is an advanced pattern. Start with a single root behavior unless you have a
 - Treat `this.options` as input from the markup layer
 - Use custom events to communicate between separate behaviors
 
+For responsive activation, sub-behaviors, and other advanced composition patterns, see [Behavior Patterns](https://github.com/area17/a17-behaviors/wiki/Behavior-Patterns).
+
 ## Related pages
 
 - [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)
+- [Behavior Patterns](https://github.com/area17/a17-behaviors/wiki/Behavior-Patterns)
 - [More examples](https://github.com/area17/a17-behaviors/wiki/More-examples)
 - [Extending a behavior](https://github.com/area17/a17-behaviors/wiki/Extending-a-behavior)

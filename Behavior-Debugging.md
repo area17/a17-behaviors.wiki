@@ -1,6 +1,6 @@
 These helpers are only available when the library is built in development mode.
 
-For the setup needed to expose `manageBehaviors` globally, see [Setup](https://github.com/area17/a17-behaviors/wiki/Setup).
+For the setup needed to expose `manageBehaviors` globally, see [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started).
 
 ## Expose `manageBehaviors`
 
@@ -80,5 +80,5 @@ window.A17.behaviors.callMethod('mReadMore', node, 'toggle')();
 
 ## Related pages
 
-- [Setup](https://github.com/area17/a17-behaviors/wiki/Setup)
+- [Getting Started](https://github.com/area17/a17-behaviors/wiki/Getting-Started)
 - [Managing Behaviors](https://github.com/area17/a17-behaviors/wiki/Managing-Behaviors)
